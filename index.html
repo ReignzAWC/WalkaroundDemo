@@ -1803,7 +1803,6 @@ function openShiftStart(vehicleId, canHotHandover){
   document.getElementById('inputMileage').value = '';
   document.getElementById('inputHeight').value = '';
   
-  // Store for next step
   activeCheck = { vehicleId: vehicleId, canHotHandover: canHotHandover, vehicleReg: v.reg };
   showScreen('shift-start');
 }
@@ -1812,7 +1811,11 @@ function proceedToCheckType(){
   const duty = document.getElementById('inputDuty').value.trim();
   const mileage = document.getElementById('inputMileage').value.trim();
   const height = document.getElementById('inputHeight').value.trim();
-  if(!duty || !mileage || !height){ alert('Please fill in Duty, Mileage, and Height.'); return; }
+  
+  if(!duty || !mileage || !height){ 
+    alert('Please fill in Duty, Mileage, and Height.'); 
+    return; 
+  }
 
   activeCheck.dutyNumber = duty;
   activeCheck.startMileage = mileage;
@@ -1846,7 +1849,6 @@ function submitHotHandover(result){
   const now = nowISO();
   
   if (result === 'no_defects'){
-    // Fast complete
     const check = {
       id: checkId, driverId: DB.session.driverId, vehicleId: activeCheck.vehicleId, vehicleReg: v.reg,
       type: 'hot_handover', deviceId: DB.session.deviceId, templateVersion: 3,
@@ -1863,9 +1865,6 @@ function submitHotHandover(result){
     alert('Hot Handover complete. Have a safe shift.');
     returnToPod();
   } else {
-    // Has defects -> Drop into the standard check flow, but jump straight to the defect selection? 
-    // For simplicity, we just start a full check but skip the 21 items and go straight to defect entry.
-    // Actually, the easiest way is to just start the full check so they can tick exactly what is broken.
     alert('Please complete the standard walkaround check to log the defect.');
     startCheck(activeCheck.vehicleId, 'full');
   }
@@ -1910,7 +1909,6 @@ function submitSignOff(result){
     };
     DB.checks.push(check);
     
-    // Reset vehicle
     v.signedOnBy = null;
     v.signedOnAt = null;
     v.lastSignedOffAt = now;
@@ -1921,9 +1919,8 @@ function submitSignOff(result){
     returnToPod();
   } else {
     alert('Please complete a full walkaround check to log the end-of-shift defect.');
-    // Reset vehicle signed on so they can do a fresh check
     v.signedOnBy = null;
-    v.status = 'in_service'; // temporary
+    v.status = 'in_service';
     saveDB();
     startCheck(activeCheck.vehicleId, 'full');
   }
