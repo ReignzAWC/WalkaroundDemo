@@ -691,6 +691,7 @@ function renderScanResult(v){
   const el = document.getElementById('scanOverlay');
   const state = getVehicleGate(v);
   let html = '';
+
   if (state.block){
     html = `<div class="scan-result">
         <div style="font-size:52px;margin-bottom:6px">${state.icon}</div>
@@ -700,7 +701,19 @@ function renderScanResult(v){
       </div>
       <div class="scan-actions">
         <a class="btn danger" style="text-decoration:none;text-align:center;padding:14px" href="tel:${OPS_PHONE_TEL}">📞 Phone Operations — ${OPS_PHONE}</a>
+        ${state.title.includes('SIGNED ON') ? `<button class="btn ghost" onclick="engineerOverrideSignOn('${v.id}')">🔧 Engineer Override</button>` : ''}
         <button class="btn ghost" onclick="scanVehicle()">Scan another vehicle</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else if (state.signoff){
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">🏁</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <h2 style="color:#93c5fd">END OF SHIFT</h2>
+        <div class="muted" style="max-width:360px;font-size:14px">You are currently signed on to this vehicle. Ready to sign off?</div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn" style="padding:16px" onclick="closeScan();openSignOff('${v.id}')">End Shift / Sign Off</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   } else if (state.movement){
@@ -722,12 +735,10 @@ function renderScanResult(v){
         <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
         <h2 style="color:#6ee7a0">CLEARED</h2>
         <div class="muted" style="max-width:340px;font-size:14px;margin-top:4px">${c.releaseBasis} by ${c.releasedBy} at ${fmt(c.releasedAt)}</div>
-        <div class="muted" style="font-size:12px;margin-top:8px">Previous check by ${c.driverId} at ${fmt(c.submittedAt)}</div>
       </div>
       <div class="scan-actions">
-        ${sameDriver ? `<button class="btn success" style="padding:16px" onclick="startShiftFromCleared('${v.id}')">Start shift — no fresh check needed</button>
-           <button class="btn ghost" onclick="closeScan();startCheck('${v.id}')">Do a fresh check anyway</button>`
-         : `<button class="btn" style="padding:16px" onclick="closeScan();startCheck('${v.id}')">Start your check</button>`}
+        ${sameDriver ? `<button class="btn success" style="padding:16px" onclick="startShiftFromCleared('${v.id}')">Start shift</button>`
+         : `<button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', false)">Start your check</button>`}
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   } else {
@@ -738,12 +749,48 @@ function renderScanResult(v){
         <div class="muted">Bus ${v.fleet} · ${v.type}</div>
       </div>
       <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="closeScan();startCheck('${v.id}')">Start check</button>
+        <button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', ${state.canHotHandover})">Start Shift</button>
         <button class="btn ghost" onclick="scanVehicle()">Scan again</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   }
   el.innerHTML = html;
+}
+
+  function getVehicleGate(v){
+  if (v.status === 'vor') return {block:true, icon:'⛔', title:'VOR — DO NOT MOVE', color:'#f87171', msg:'Vehicle off road. Phone Operations for a replacement.'};
+  if (v.status === 'held') {
+    const c = DB.checks.find(x=>x.id===v.heldCheckId);
+    return {block:true, icon:'⚠️', title:'VEHICLE HELD', color:'#fbbf24', msg:`A defect is pending engineer review. Do not move. Phone Operations.`};
+  }
+  if (v.status === 'attending_yard') return {block:true, icon:'🔧', title:'ENGINEERS ATTENDING', color:'#fbbf24', msg:'Engineers are on their way to this vehicle. Do not use. Phone Operations.'};
+  if (v.status === 'move_to_vmu') {
+    const c = DB.checks.find(x=>x.id===v.heldCheckId);
+    const reporter = c ? DB.drivers.find(d=>d.id===c.driverId) : null;
+    return {movement:true, check:c, reporterName:reporter?reporter.name:'—'};
+  }
+  if (v.status === 'released') {
+    const c = DB.checks.find(x=>x.id===v.heldCheckId);
+    return {cleared:true, check:c};
+  }
+
+  const currentDriver = (DB && DB.session) ? DB.session.driverId : null;
+  
+  if (v.signedOnBy && v.signedOnBy !== currentDriver) {
+    return {block:true, icon:'👤', title:'SIGNED ON BY ANOTHER DRIVER', color:'#fbbf24', msg:`This vehicle is currently signed on by ${v.signedOnBy}. If they have abandoned it, you need an engineer override.`};
+  }
+
+  if (v.signedOnBy === currentDriver && currentDriver !== null) {
+    return {signoff:true, vehicle:v}; // Triggers the End of Shift screen
+  }
+
+  let canHotHandover = false;
+  if (v.lastSignedOffAt) {
+    const minsSinceSignOff = (Date.now() - new Date(v.lastSignedOffAt).getTime()) / 60000;
+    if (minsSinceSignOff <= 30) canHotHandover = true;
+  }
+
+  return {start:true, canHotHandover};
 }
 function renderScanResult(v){
   const el = document.getElementById('scanOverlay');
@@ -1904,7 +1951,10 @@ async function loadDB() {
   
   onSnapshot(dbDocRef, (docSnap) => {
     if (docSnap.exists()) {
-      DB = docSnap.data();
+      const cloudData = docSnap.data();
+      const localSession = DB ? DB.session : null; // Save local login state
+      DB = cloudData;
+      DB.session = localSession; // Restore local login state
     } else {
       console.log("No data found, creating initial seed data.");
       DB = seed();
