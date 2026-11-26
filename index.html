@@ -750,7 +750,7 @@ function renderScanResult(v){
         <div class="muted">Bus ${v.fleet} · ${v.type}</div>
       </div>
       <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="('${v.id}', ${state.canHotHandover})">Start Shift</button>
+        <button class="btn" style="padding:16px" onclick="handleStartShiftClick('${v.id}', ${state.canHotHandover})">Start Shift</button>
         <button class="btn ghost" onclick="scanVehicle()">Scan again</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
