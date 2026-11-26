@@ -393,7 +393,106 @@ textarea{
       <button class="btn" style="width:100%;max-width:520px;padding:16px;margin-top:6px" onclick="returnToPod()">Return tablet to pod</button>
     </div>
   </section>
+  
+  <!-- SHIFT START (Mileage, Duty, Height) -->
+  <section class="screen" id="screen-shift-start">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1 id="startTitle">Start Shift</h1><p class="sub" id="startSub"></p></div>
+      <button class="btn ghost small" onclick="returnToPod()">Cancel</button>
+    </div>
+    <div class="card">
+      <label class="fl">Duty Number</label>
+      <input type="text" id="inputDuty" placeholder="e.g. 405" style="width:100%;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:14px">
+      
+      <label class="fl">Start Mileage</label>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <input type="number" id="inputMileage" placeholder="0" style="flex:1;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
+        <select id="inputMileageUnit" style="padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
+          <option value="mi">Miles</option>
+          <option value="km">KM</option>
+        </select>
+      </div>
 
+      <label class="fl">Vehicle Height (Manual Entry)</label>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <input type="text" id="inputHeight" placeholder="e.g. 4.4" style="flex:1;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
+        <select id="inputHeightUnit" style="padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
+          <option value="m">Metres</option>
+          <option value="ft">Ft / In</option>
+        </select>
+      </div>
+    </div>
+    
+    <button class="btn" style="width:100%;padding:17px;font-size:17px;margin-bottom:12px" onclick="proceedToCheckType()">Next</button>
+  </section>
+
+  <!-- CHOOSE CHECK TYPE (Full vs Hot Handover) -->
+  <section class="screen" id="screen-check-type">
+    <div class="pod-hero" style="min-height:auto;padding-top:40px">
+      <h1 id="typeTitle">Choose Check Type</h1>
+      <p class="sub" id="typeSub"></p>
+      <button class="btn" style="width:100%;max-width:520px;padding:20px;font-size:18px;margin-bottom:16px" onclick="startCheck(activeCheck.vehicleId, 'full')">
+        🚌 Full 21-Point Walkaround
+      </button>
+      <div id="hotHandoverBtnContainer" style="width:100%;max-width:520px">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- HOT HANDOVER (Defects only) -->
+  <section class="screen" id="screen-hot-handover">
+    <div class="row" style="justify-content:space-between">
+      <div class="muted" id="hotHandoverVehicle" style="font-size:13px"></div>
+      <button class="btn ghost small" onclick="returnToPod()">Cancel</button>
+    </div>
+    <div class="pod-hero" style="min-height:auto;padding-top:40px">
+      <h1 style="font-size:24px">Hot Handover</h1>
+      <p class="sub">Did you find any defects with this vehicle?</p>
+      <div class="stop-actions">
+        <button class="btn success" style="padding:18px;font-size:16px" onclick="submitHotHandover('no_defects')">No — It's defect free</button>
+        <button class="btn danger" style="padding:18px;font-size:16px" onclick="submitHotHandover('has_defects')">Yes — I found a defect</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGN OFF (End of Shift) -->
+  <section class="screen" id="screen-signoff">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>End Shift / Sign Off</h1><p class="sub" id="signoffSub"></p></div>
+      <button class="btn ghost small" onclick="returnToPod()">Cancel</button>
+    </div>
+    <div class="card">
+      <label class="fl">End Mileage</label>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <input type="number" id="endMileage" placeholder="0" style="flex:1;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
+        <select id="endMileageUnit" style="padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
+          <option value="mi">Miles</option>
+          <option value="km">KM</option>
+        </select>
+      </div>
+
+      <label class="fl">End Fuel %</label>
+      <input type="number" id="endFuel" placeholder="e.g. 75" min="0" max="100" style="width:100%;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:14px">
+
+      <label class="fl">End Adblue % (Optional)</label>
+      <input type="number" id="endAdblue" placeholder="Leave blank if no Adblue" min="0" max="100" style="width:100%;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:14px">
+    </div>
+
+    <div class="card">
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:12px;cursor:pointer">
+        <input type="checkbox" id="checkExtInt" style="width:20px;height:20px"> 
+        I confirm I have checked the interior and exterior for damage.
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer">
+        <input type="checkbox" id="checkPassengers" style="width:20px;height:20px"> 
+        I confirm there are no remaining passengers on board.
+      </label>
+    </div>
+
+    <button class="btn" style="width:100%;padding:17px;font-size:17px;margin-bottom:12px" onclick="submitSignOff('no_defects')">Sign Off — Vehicle is defect free</button>
+    <button class="btn danger" style="width:100%;padding:17px;font-size:17px" onclick="submitSignOff('has_defects')">Sign Off — I found a defect</button>
+  </section>
   <section class="screen" id="screen-manager">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h1>Transport Manager</h1><p class="sub">Audit-ready compliance view</p></div>
@@ -646,26 +745,78 @@ function renderScanResult(v){
   }
   el.innerHTML = html;
 }
-function getVehicleGate(v){
-  if (v.status === 'vor') return {block:true, icon:'⛔', title:'VOR — DO NOT MOVE', color:'#f87171', msg:'Vehicle off road. Phone Operations for a replacement.'};
-  if (v.status === 'held') {
-    const c = DB.checks.find(x=>x.id===v.heldCheckId);
-    return {block:true, icon:'⚠️', title:'VEHICLE HELD', color:'#fbbf24', msg:`A defect is pending engineer review (reported ${c?fmtTime(c.submittedAt):'—'}). Do not move. Phone Operations.`};
-  }
-  if (v.status === 'attending_yard') return {block:true, icon:'🔧', title:'ENGINEERS ATTENDING', color:'#fbbf24', msg:'Engineers are on their way to this vehicle. Do not use. Phone Operations for a replacement.'};
-  if (v.status === 'move_to_vmu') {
-    const c = DB.checks.find(x=>x.id===v.heldCheckId);
-    const reporter = c ? DB.drivers.find(d=>d.id===c.driverId) : null;
-    return {movement:true, check:c, reporterName:reporter?reporter.name:'—'};
-  }
-  if (v.status === 'released') {
-    const c = DB.checks.find(x=>x.id===v.heldCheckId);
-    return {cleared:true, check:c};
-  }
-  return {start:true};
-}
-function closeScan(){ document.getElementById('scanOverlay').classList.remove('active'); }
+function renderScanResult(v){
+  const el = document.getElementById('scanOverlay');
+  const state = getVehicleGate(v);
+  let html = '';
 
+  if (state.block){
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">${state.icon}</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <h2 style="color:${state.color}">${state.title}</h2>
+        <div class="muted" style="max-width:340px;font-size:14px">${state.msg}</div>
+      </div>
+      <div class="scan-actions">
+        <a class="btn danger" style="text-decoration:none;text-align:center;padding:14px" href="tel:${OPS_PHONE_TEL}">📞 Phone Operations — ${OPS_PHONE}</a>
+        ${state.title.includes('SIGNED ON') ? `<button class="btn ghost" onclick="engineerOverrideSignOn('${v.id}')">🔧 Engineer Override</button>` : ''}
+        <button class="btn ghost" onclick="scanVehicle()">Scan another vehicle</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else if (state.signoff){
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">🏁</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <h2 style="color:#93c5fd">END OF SHIFT</h2>
+        <div class="muted" style="max-width:360px;font-size:14px">You are currently signed on to this vehicle. Ready to sign off?</div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn" style="padding:16px" onclick="closeScan();openSignOff('${v.id}')">End Shift / Sign Off</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else if (state.movement){
+    // ... (Keep existing movement code) ...
+    const isOriginal = DB.session && DB.session.driverId === state.check.driverId;
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">🚚</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <h2 style="color:#93c5fd">MOVE TO VMU</h2>
+        <div class="muted" style="max-width:360px;font-size:14px">${isOriginal?'Engineer has authorised you to drive this vehicle to the VMU. Acknowledge to start the movement.':`You are not the reporting driver. Confirm you are moving this vehicle to the VMU on behalf of ${state.reporterName}.`}</div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn" style="padding:16px" onclick="acknowledgeMovement('${v.id}')">Acknowledge movement</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else if (state.cleared){
+    // ... (Keep existing cleared code) ...
+    const c = state.check; const sameDriver = DB.session && DB.session.driverId === c.driverId;
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">✅</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <h2 style="color:#6ee7a0">CLEARED</h2>
+        <div class="muted" style="max-width:340px;font-size:14px;margin-top:4px">${c.releaseBasis} by ${c.releasedBy} at ${fmt(c.releasedAt)}</div>
+      </div>
+      <div class="scan-actions">
+        ${sameDriver ? `<button class="btn success" style="padding:16px" onclick="startShiftFromCleared('${v.id}')">Start shift</button>`
+         : `<button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', false)">Start your check</button>`}
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else {
+    // NEW LOGIC: Start Shift
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">✅</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">Vehicle detected</div>
+        <h2>${v.reg}</h2>
+        <div class="muted">Bus ${v.fleet} · ${v.type}</div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', ${state.canHotHandover})">Start Shift</button>
+        <button class="btn ghost" onclick="scanVehicle()">Scan again</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  }
+  el.innerHTML = html;
+}
 function acknowledgeMovement(vehicleId){
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   const c = DB.checks.find(x=>x.id===v.heldCheckId);
@@ -710,15 +861,29 @@ function closePhoto(e){ if(e.target.id==='photoOverlay') e.target.classList.remo
 /* ============================================================
    CHECK FLOW
    ============================================================ */
-function startCheck(vehicleId){
+function startCheck(vehicleId, type='full'){
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   const items = TEMPLATES[v.type];
+  
+  // If we came from Shift Start, activeCheck has the mileage/duty data.
+  // If we came from a direct scan (e.g. Engineer override), we need to create it.
+  const existingData = (activeCheck && activeCheck.vehicleId === vehicleId) ? activeCheck : {};
+  
   activeCheck = {
-    checkId: uid(), driverId: DB.session.driverId, vehicleId, vehicleReg: v.reg, deviceId: DB.session.deviceId,
-    templateVersion: TEMPLATE_VERSION, startedAt: nowISO(), items, idx: 0, responses: {}, editingFromSummary: false,
+    checkId: uid(), driverId: DB.session.driverId,
+    vehicleId, vehicleReg: v.reg, deviceId: DB.session.deviceId,
+    templateVersion: TEMPLATE_VERSION, startedAt: nowISO(),
+    type: type,
+    dutyNumber: existingData.dutyNumber || '',
+    startMileage: existingData.startMileage || '',
+    mileageUnit: existingData.mileageUnit || 'mi',
+    height: existingData.height || '',
+    heightUnit: existingData.heightUnit || 'm',
+    items, idx: 0, responses: {}, editingFromSummary: false,
   };
   document.getElementById('checkVehicle').textContent = `${v.reg} · Bus ${v.fleet} · ${v.type}`;
-  renderCheckItem(); showScreen('check');
+  renderCheckItem();
+  showScreen('check');
 }
 function renderCheckItem(){
   const c = activeCheck;
@@ -825,6 +990,14 @@ function submitCheck(){
     opsCallLoggedAt:null, driverAcknowledgedAt:null, voidedBy:null, voidedAt:null, voidReason:null,
     events:[{type:'SUBMITTED', actor:c.driverId, ts:submittedAt, note:defects.length?`${defects.length} defect(s)`:'Nil defect'}],
   };
+  check.type = c.type || 'full';
+check.dutyNumber = c.dutyNumber;
+check.startMileage = c.startMileage;
+check.mileageUnit = c.mileageUnit;
+check.height = c.height;
+check.heightUnit = c.heightUnit;
+
+DB.checks.push(check);
   DB.checks.push(check);
   const v = DB.vehicles.find(x=>x.id===c.vehicleId);
   defects.forEach(r=>{
@@ -834,6 +1007,8 @@ function submitCheck(){
       events:[{type:'REPORTED', actor:c.driverId, ts:submittedAt, note:'Driver reported defect'}]});
   });
   if (defects.length){ v.status='held'; v.heldCheckId=check.id; } else { v.status='in_service'; v.heldCheckId=null; }
+    v.signedOnBy = DB.session.driverId;
+  v.signedOnAt = nowISO();
   saveDB(); attemptSync(); lastSubmittedId = check.id; activeCheck = null; updateTopbar();
   if (defects.length){ renderStopScreen(); showScreen('stop'); }
   else { renderDoneNil(); showScreen('done'); }
@@ -1570,6 +1745,156 @@ setInterval(()=>{
   if (document.getElementById('screen-waiting').classList.contains('active') && waitingCheckId) renderWaiting();
 }, 1500);
 
+/* ============================================================
+   NEW FLOWS: SHIFT START, HOT HANDOVER, SIGN OFF
+   ============================================================ */
+function openShiftStart(vehicleId, canHotHandover){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  document.getElementById('startTitle').textContent = 'Start Shift';
+  document.getElementById('startSub').textContent = `${v.reg} · Bus ${v.fleet}`;
+  document.getElementById('inputDuty').value = '';
+  document.getElementById('inputMileage').value = '';
+  document.getElementById('inputHeight').value = '';
+  
+  // Store for next step
+  activeCheck = { vehicleId: vehicleId, canHotHandover: canHotHandover, vehicleReg: v.reg };
+  showScreen('shift-start');
+}
+
+function proceedToCheckType(){
+  const duty = document.getElementById('inputDuty').value.trim();
+  const mileage = document.getElementById('inputMileage').value.trim();
+  const height = document.getElementById('inputHeight').value.trim();
+  if(!duty || !mileage || !height){ alert('Please fill in Duty, Mileage, and Height.'); return; }
+
+  activeCheck.dutyNumber = duty;
+  activeCheck.startMileage = mileage;
+  activeCheck.mileageUnit = document.getElementById('inputMileageUnit').value;
+  activeCheck.height = height;
+  activeCheck.heightUnit = document.getElementById('inputHeightUnit').value;
+
+  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
+  document.getElementById('typeTitle').textContent = 'Choose Check Type';
+  document.getElementById('typeSub').textContent = `${v.reg} · Bus ${v.fleet}`;
+
+  const hotBtn = document.getElementById('hotHandoverBtnContainer');
+  if (activeCheck.canHotHandover) {
+    hotBtn.innerHTML = `<button class="btn success" style="width:100%;padding:20px;font-size:18px" onclick="startHotHandover()">🔥 Hot Handover (Vehicle used in last 30 mins)</button>`;
+  } else {
+    hotBtn.innerHTML = `<p class="muted" style="text-align:center;font-size:13px">Hot Handover unavailable (not used in last 30 mins).</p>`;
+  }
+  
+  showScreen('check-type');
+}
+
+function startHotHandover(){
+  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
+  document.getElementById('hotHandoverVehicle').textContent = `${v.reg} · Bus ${v.fleet}`;
+  showScreen('hot-handover');
+}
+
+function submitHotHandover(result){
+  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
+  const checkId = uid();
+  const now = nowISO();
+  
+  if (result === 'no_defects'){
+    // Fast complete
+    const check = {
+      id: checkId, driverId: DB.session.driverId, vehicleId: activeCheck.vehicleId, vehicleReg: v.reg,
+      type: 'hot_handover', deviceId: DB.session.deviceId, templateVersion: 3,
+      startedAt: now, submittedAt: now, durationMins: 1,
+      result: 'nil_defect', status: 'complete', responses: [],
+      dutyNumber: activeCheck.dutyNumber, startMileage: activeCheck.startMileage, mileageUnit: activeCheck.mileageUnit,
+      height: activeCheck.height, heightUnit: activeCheck.heightUnit,
+      synced: false, events: [{type:'SUBMITTED', actor:DB.session.driverId, ts:now, note:'Hot Handover - Nil Defect'}]
+    };
+    DB.checks.push(check);
+    v.signedOnBy = DB.session.driverId;
+    v.signedOnAt = now;
+    saveDB();
+    alert('Hot Handover complete. Have a safe shift.');
+    returnToPod();
+  } else {
+    // Has defects -> Drop into the standard check flow, but jump straight to the defect selection? 
+    // For simplicity, we just start a full check but skip the 21 items and go straight to defect entry.
+    // Actually, the easiest way is to just start the full check so they can tick exactly what is broken.
+    alert('Please complete the standard walkaround check to log the defect.');
+    startCheck(activeCheck.vehicleId, 'full');
+  }
+}
+
+function openSignOff(vehicleId){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  document.getElementById('signoffSub').textContent = `${v.reg} · Bus ${v.fleet}`;
+  document.getElementById('endMileage').value = '';
+  document.getElementById('endFuel').value = '';
+  document.getElementById('endAdblue').value = '';
+  document.getElementById('checkExtInt').checked = false;
+  document.getElementById('checkPassengers').checked = false;
+  activeCheck = { vehicleId: vehicleId };
+  showScreen('signoff');
+}
+
+function submitSignOff(result){
+  const mileage = document.getElementById('endMileage').value.trim();
+  const fuel = document.getElementById('endFuel').value.trim();
+  const adblue = document.getElementById('endAdblue').value.trim();
+  const extInt = document.getElementById('checkExtInt').checked;
+  const passengers = document.getElementById('checkPassengers').checked;
+
+  if(!mileage || !fuel){ alert('Please enter End Mileage and End Fuel %. '); return; }
+  if(!extInt || !passengers){ alert('You must confirm the interior/exterior check and the passenger check.'); return; }
+
+  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
+  const now = nowISO();
+  const checkId = uid();
+
+  if (result === 'no_defects'){
+    const check = {
+      id: checkId, driverId: DB.session.driverId, vehicleId: activeCheck.vehicleId, vehicleReg: v.reg,
+      type: 'sign_off', deviceId: DB.session.deviceId, templateVersion: 3,
+      startedAt: now, submittedAt: now, durationMins: 1,
+      result: 'nil_defect', status: 'complete', responses: [],
+      endMileage: mileage, mileageUnit: document.getElementById('endMileageUnit').value,
+      endFuel: fuel, endAdblue: adblue,
+      checkedDamage: extInt, noPassengers: passengers,
+      synced: false, events: [{type:'SIGNED_OFF', actor:DB.session.driverId, ts:now, note:'Vehicle signed off defect free'}]
+    };
+    DB.checks.push(check);
+    
+    // Reset vehicle
+    v.signedOnBy = null;
+    v.signedOnAt = null;
+    v.lastSignedOffAt = now;
+    v.status = 'in_service';
+    
+    saveDB();
+    alert('Shift signed off successfully. Vehicle returned to service.');
+    returnToPod();
+  } else {
+    alert('Please complete a full walkaround check to log the end-of-shift defect.');
+    // Reset vehicle signed on so they can do a fresh check
+    v.signedOnBy = null;
+    v.status = 'in_service'; // temporary
+    saveDB();
+    startCheck(activeCheck.vehicleId, 'full');
+  }
+}
+
+function engineerOverrideSignOn(vehicleId){
+  const pin = prompt('Enter Engineer PIN to override sign-on (Demo PIN: 1234)');
+  if(pin === '1234'){
+    const v = DB.vehicles.find(x=>x.id===vehicleId);
+    v.signedOnBy = null;
+    saveDB();
+    alert('Sign-on overridden. You can now start your shift.');
+    closeScan();
+  } else if (pin !== null) {
+    alert('Incorrect PIN');
+  }
+}
+  
 /* ============================================================
    FIREBASE CLOUD DATABASE
    ============================================================ */
