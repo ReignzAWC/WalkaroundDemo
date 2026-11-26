@@ -687,6 +687,7 @@ function showScan(v){
   el.classList.add('active');
   setTimeout(()=>{ if(el.classList.contains('active')) renderScanResult(v); }, 1500);
 }
+
 function renderScanResult(v){
   const el = document.getElementById('scanOverlay');
   const state = getVehicleGate(v);
@@ -742,7 +743,6 @@ function renderScanResult(v){
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   } else {
-    // 👇 THIS IS THE BUTTON WE ARE FIXING 👇
     html = `<div class="scan-result">
         <div style="font-size:52px;margin-bottom:6px">✅</div>
         <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">Vehicle detected</div>
@@ -758,12 +758,10 @@ function renderScanResult(v){
   el.innerHTML = html;
 }
 
-// 👇 NEW SAFE FUNCTION FOR THE BUTTON 👇
 function handleStartShiftClick(vehicleId, hotHandover) {
   closeScan();
   openShiftStart(vehicleId, hotHandover);
 }
-
   function getVehicleGate(v){
   if (v.status === 'vor') return {block:true, icon:'⛔', title:'VOR — DO NOT MOVE', color:'#f87171', msg:'Vehicle off road. Phone Operations for a replacement.'};
   if (v.status === 'held') {
