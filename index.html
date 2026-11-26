@@ -1796,15 +1796,26 @@ setInterval(()=>{
    NEW FLOWS: SHIFT START, HOT HANDOVER, SIGN OFF
    ============================================================ */
 function openShiftStart(vehicleId, canHotHandover){
-  const v = DB.vehicles.find(x=>x.id===vehicleId);
-  document.getElementById('startTitle').textContent = 'Start Shift';
-  document.getElementById('startSub').textContent = `${v.reg} · Bus ${v.fleet}`;
-  document.getElementById('inputDuty').value = '';
-  document.getElementById('inputMileage').value = '';
-  document.getElementById('inputHeight').value = '';
-  
-  activeCheck = { vehicleId: vehicleId, canHotHandover: canHotHandover, vehicleReg: v.reg };
-  showScreen('shift-start');
+  try {
+    const v = DB.vehicles.find(x=>x.id===vehicleId);
+    
+    // Check if the HTML exists
+    if(!document.getElementById('inputDuty')){
+      alert("ERROR: The Shift Start HTML is missing from the page!");
+      return;
+    }
+
+    document.getElementById('startTitle').textContent = 'Start Shift';
+    document.getElementById('startSub').textContent = `${v.reg} · Bus ${v.fleet}`;
+    document.getElementById('inputDuty').value = '';
+    document.getElementById('inputMileage').value = '';
+    document.getElementById('inputHeight').value = '';
+    
+    activeCheck = { vehicleId: vehicleId, canHotHandover: canHotHandover, vehicleReg: v.reg };
+    showScreen('shift-start');
+  } catch (error) {
+    alert("APP ERROR: " + error.message);
+  }
 }
 
 function proceedToCheckType(){
