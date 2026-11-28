@@ -21,15 +21,15 @@ body{
 .topbar{
   height:52px; flex:0 0 52px; display:flex; align-items:center; gap:8px;
   padding:0 14px; background:#0d1524; border-bottom:1px solid var(--line);
-  font-size:13px; color:var(--muted); z-index:10;
+  font-size:13px; color:var(--muted); z-index:10; overflow-x:auto;
 }
-.topbar .brand{font-weight:700;color:var(--text);letter-spacing:.4px}
+.topbar .brand{font-weight:700;color:var(--text);letter-spacing:.4px;white-space:nowrap}
 .topbar .brand span{color:var(--accent)}
 .spacer{flex:1}
 .pill{
   display:inline-flex;align-items:center;gap:6px;padding:5px 10px;
   border-radius:999px;background:var(--panel2);border:1px solid var(--line);
-  font-size:12px;cursor:pointer;user-select:none;
+  font-size:12px;cursor:pointer;user-select:none;white-space:nowrap;
 }
 .pill.driver{border-color:#38bdf8;color:#7dd3fc}
 .pill.on{color:var(--pass);border-color:#1e4d33;background:#0f2a1c}
@@ -45,6 +45,9 @@ h2{font-size:17px;margin:0 0 10px}
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px;margin-bottom:12px;
 }
+.card.warn-card{border-color:#7c5a0a;background:#2a1f0a}
+.card.danger-card{border-color:#7f1d1d;background:#2a0f0f}
+.card.success-card{border-color:#1e4d33;background:#0f2a1c}
 .card.clickable{cursor:pointer;transition:.12s}
 .card.clickable:active{transform:scale(.99);background:var(--panel2)}
 .row{display:flex;align-items:center;gap:12px}
@@ -52,14 +55,16 @@ h2{font-size:17px;margin:0 0 10px}
   border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;
   color:#08111f;background:var(--accent);cursor:pointer;font-family:inherit;
 }
-.btn:active{filter:brightness(.9)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:active:not(:disabled){filter:brightness(.9)}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .btn.danger{background:#dc2626;color:#fff}
 .btn.success{background:#16a34a;color:#fff}
+.btn.warn{background:#d97706;color:#fff}
 .btn.small{padding:8px 14px;font-size:13px;border-radius:9px}
 .badge{
   display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;
-  font-weight:700;letter-spacing:.3px;text-transform:uppercase;
+  font-weight:700;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;
 }
 .b-green{background:#0f2a1c;color:#4ade80}
 .b-red{background:#2a0f0f;color:#f87171}
@@ -102,7 +107,7 @@ h2{font-size:17px;margin:0 0 10px}
 .nfc-label{font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase}
 .nfc-hint{position:relative; margin-top:36px; color:var(--muted); font-size:13px}
 .pod-driver-label{position:relative; font-size:10px; letter-spacing:2px; color:#4a5b75; text-transform:uppercase; margin-top:38px}
-.pod-drivers{position:relative; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; max-width:420px}
+.pod-drivers{position:relative; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; max-width:540px}
 .pod-drivers .btn{padding:10px 16px; font-size:13px; border-radius:10px}
 .pod-device{
   position:relative; margin-top:36px; color:var(--muted); font-size:12px;
@@ -112,7 +117,7 @@ h2{font-size:17px;margin:0 0 10px}
 
 .qr-hero{
   background:linear-gradient(160deg, #14233a, #0e1a2b);
-  border:1px solid #2b4a63; border-radius:20px; padding:64px 24px;
+  border:1px solid #2b4a63; border-radius:20px; padding:54px 24px;
   text-align:center; cursor:pointer; position:relative; overflow:hidden;
   transition:.18s; margin-top:16px;
 }
@@ -126,9 +131,18 @@ h2{font-size:17px;margin:0 0 10px}
 .qr-title{font-size:22px; font-weight:700; margin-bottom:6px; position:relative}
 .qr-sub{color:var(--muted); font-size:14px; position:relative}
 
+.sim-fleet{margin-top:26px}
+.sim-fleet-label{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:10px;text-align:center}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.sim-veh-btn{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;text-align:left;cursor:pointer;color:var(--text);font-family:inherit;
+}
+.sim-veh-btn:active{background:var(--panel2)}
+
 .scan-overlay{
   position:fixed; inset:0; background:#05090f; z-index:100;
-  display:none; flex-direction:column; padding:24px;
+  display:none; flex-direction:column; padding:24px; overflow-y:auto;
 }
 .scan-overlay.active{display:flex}
 .scan-viewport{flex:1; display:flex; align-items:center; justify-content:center}
@@ -149,9 +163,9 @@ h2{font-size:17px;margin:0 0 10px}
 .scan-corner.bl{bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:18px}
 .scan-corner.br{bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:18px}
 .scan-status{text-align:center; color:var(--muted); font-size:14px; margin:24px 0 20px; letter-spacing:.3px}
-.scan-result{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:4px}
-.scan-result h2{margin:12px 0 4px; font-size:28px}
-.scan-actions{display:flex; flex-direction:column; gap:10px; padding-top:20px}
+.scan-result{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:4px; padding:10px 0}
+.scan-result h2{margin:10px 0 4px; font-size:26px}
+.scan-actions{display:flex; flex-direction:column; gap:10px; padding-top:16px; max-width:520px; width:100%; margin:0 auto}
 
 .photo-overlay{
   position:fixed; inset:0; background:#000000dd; z-index:200;
@@ -169,12 +183,49 @@ h2{font-size:17px;margin:0 0 10px}
 }
 .photo-meta{color:var(--muted); font-size:13px}
 
+.report-overlay{
+  position:fixed; inset:0; background:#0b1220; z-index:220;
+  display:none; flex-direction:column;
+}
+.report-overlay.active{display:flex}
+.report-bar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; background:#0d1524; border-bottom:1px solid var(--line); gap:10px;
+}
+.report-frame{flex:1; width:100%; border:0; background:#fff}
+
+/* Form controls */
+label.fl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 6px}
+input[type="text"], input[type="number"], input[type="password"], select, textarea{
+  width:100%;background:var(--panel2);border:1px solid var(--line);
+  border-radius:11px;color:var(--text);padding:12px 14px;font-family:inherit;font-size:16px;
+}
+input:focus, textarea:focus, select:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:76px;font-size:15px;resize:vertical}
+.unit-toggle{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.unit-btn{
+  border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.unit-btn.active{background:var(--accent);color:#08111f}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check-box-row{
+  display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:12px;
+  background:var(--panel2);border:1px solid var(--line);cursor:pointer;margin-top:10px;user-select:none;
+}
+.check-box-row input{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:0 0 22px;cursor:pointer}
+.check-box-row.checked{border-color:#1e4d33;background:#0f2a1c}
+.form-err{color:#fca5a5;font-size:13px;margin-top:8px;display:none}
+.form-err.show{display:block}
+
+/* Checklist & multi-defect picker */
 .progressbar{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 20px}
 .progressbar > div{height:100%;background:var(--accent);transition:width .2s}
 .ci-cat{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700}
 .ci-prompt{font-size:21px;line-height:1.35;margin:10px 0 8px;font-weight:600}
 .ci-hint{color:var(--muted);font-size:13px;margin-bottom:26px}
 .answers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.answers.two{grid-template-columns:1fr 1fr}
 .ans{
   height:86px;border-radius:16px;border:1px solid var(--line);background:var(--panel);
   color:var(--text);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
@@ -188,11 +239,6 @@ h2{font-size:17px;margin:0 0 10px}
 .ans.sel{outline:2px solid var(--accent);outline-offset:2px}
 .ans:active{transform:scale(.97)}
 .defect-panel{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
-label.fl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 6px}
-textarea{
-  width:100%;min-height:76px;background:var(--panel2);border:1px solid var(--line);
-  border-radius:11px;color:var(--text);padding:12px;font-family:inherit;font-size:15px;resize:vertical;
-}
 .minirow{display:flex;gap:10px;margin-top:10px}
 .thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .thumb{
@@ -208,6 +254,17 @@ textarea{
 }
 .flash{position:fixed;inset:0;background:#22c55e22;pointer-events:none;opacity:0;transition:opacity .1s}
 .flash.on{opacity:.9}
+
+.picker-item{
+  border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+  margin-bottom:8px;overflow:hidden;
+}
+.picker-item.selected{border-color:#ef4444;background:#221218}
+.picker-head{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;user-select:none;
+}
+.picker-head input{width:20px;height:20px;accent-color:#ef4444;margin:0;flex:0 0 20px}
+.picker-body{padding:0 14px 14px;border-top:1px solid var(--line)}
 
 .srow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 .srow:last-child{border-bottom:0}
@@ -251,7 +308,7 @@ textarea{
   background:var(--panel); border:1px solid var(--line); border-radius:14px;
   padding:16px; width:100%; max-width:520px; text-align:left; margin-bottom:12px; position:relative;
 }
-.status-row{display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:13px}
+.status-row{display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:13px; gap:12px}
 .status-row + .status-row{border-top:1px solid var(--line)}
 .status-label{color:var(--muted)}
 
@@ -261,6 +318,8 @@ textarea{
   color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
 }
 .tab.active{background:var(--accent);color:#08111f;border-color:var(--accent)}
+.tab.red-tab{border-color:#7f1d1d;color:#fca5a5;background:#2a0f0f}
+.tab.red-tab.active{background:#dc2626;color:#fff;border-color:#dc2626}
 .tl{position:relative;padding-left:22px}
 .tl::before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
 .tl-item{position:relative;padding:0 0 14px}
@@ -297,23 +356,20 @@ textarea{
 .eng-body-pad{padding-top:14px}
 
 /* Manager */
-.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
 .kpi-box{
   background:var(--panel); border:1px solid var(--line); border-radius:12px;
-  padding:14px 12px; text-align:center;
+  padding:14px 10px; text-align:center; transition:.12s;
 }
+.kpi-box.clickable{cursor:pointer;user-select:none}
+.kpi-box.clickable:hover{border-color:#3b5278;background:var(--panel2)}
+.kpi-box.clickable:active{transform:scale(.98);background:var(--panel2)}
+.kpi-box.active{border-color:var(--accent);background:#14233a;box-shadow:0 0 0 1px #38bdf833}
 .kpi-num{font-size:22px; font-weight:700; line-height:1}
-.kpi-label{font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-top:6px}
-.photo-chip{
-  width:52px; height:52px; border-radius:8px;
-  background:linear-gradient(135deg,#1e3a5f,#0f2236);
-  border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center;
-  font-size:20px; cursor:pointer; margin-right:6px;
-}
-
-/* Print-friendly report (in-app preview) */
-.report-frame{
-  width:100%; border:0; background:#fff; border-radius:12px; min-height:calc(100vh - 130px);
+.kpi-label{font-size:10px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-top:6px}
+@media (max-width:640px){
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -334,7 +390,7 @@ textarea{
     <div class="pod-hero">
       <div class="pod-wordmark">Walkaround</div>
       <h1 class="pod-title">Daily <span>Walkaround</span></h1>
-      <p class="pod-sub">Tap your ID card to begin your shift</p>
+      <p class="pod-sub">Tap your ID card to begin or sign off your vehicle</p>
       <div class="nfc-wrap">
         <div class="nfc-ring"></div><div class="nfc-ring"></div><div class="nfc-ring"></div>
         <div class="nfc-core" onclick="tapCard()">
@@ -357,8 +413,47 @@ textarea{
     <div class="qr-hero" onclick="scanVehicle()">
       <div class="qr-icon">▣</div>
       <div class="qr-title">Scan vehicle QR</div>
-      <div class="qr-sub">Point the tablet at the code on the vehicle</div>
+      <div class="qr-sub">Scan to start a check, hot handover, or sign off when leaving the vehicle</div>
     </div>
+    <div class="sim-fleet">
+      <div class="sim-fleet-label">Or simulate QR scan for specific vehicle</div>
+      <div class="sim-grid" id="simFleetGrid"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-shift-start">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div class="badge b-blue" id="shiftStartKindBadge">Full Walkaround Check</div>
+        <h1 id="shiftStartTitle" style="margin-top:8px">Shift Details</h1>
+        <p class="sub" id="shiftStartSub" style="margin-bottom:0"></p>
+      </div>
+      <button class="btn ghost small" onclick="cancelShiftStart()">Cancel</button>
+    </div>
+    <div id="shiftStartBody"></div>
+  </section>
+
+  <section class="screen" id="screen-hot-handover">
+    <div class="row" style="justify-content:space-between">
+      <div class="muted" id="hhVehicle" style="font-size:13px"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="hhOfflinePill" style="display:none" class="offline-pill">⚠ Offline — saving locally</span>
+        <button class="btn ghost small" onclick="cancelHotHandover()">Cancel</button>
+      </div>
+    </div>
+    <div id="hotHandoverBody" style="margin-top:16px"></div>
+  </section>
+
+  <section class="screen" id="screen-signoff">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div class="badge b-amber">Leaving Vehicle · Sign-Off</div>
+        <h1 id="signoffTitle" style="margin-top:8px">Sign Off Vehicle</h1>
+        <p class="sub" id="signoffSub" style="margin-bottom:0"></p>
+      </div>
+      <button class="btn ghost small" onclick="cancelSignoff()">Cancel</button>
+    </div>
+    <div id="signoffBody" style="margin-top:12px"></div>
   </section>
 
   <section class="screen" id="screen-check">
@@ -393,106 +488,7 @@ textarea{
       <button class="btn" style="width:100%;max-width:520px;padding:16px;margin-top:6px" onclick="returnToPod()">Return tablet to pod</button>
     </div>
   </section>
-  
-  <!-- SHIFT START (Mileage, Duty, Height) -->
-  <section class="screen" id="screen-shift-start">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h1 id="startTitle">Start Shift</h1><p class="sub" id="startSub"></p></div>
-      <button class="btn ghost small" onclick="returnToPod()">Cancel</button>
-    </div>
-    <div class="card">
-      <label class="fl">Duty Number</label>
-      <input type="text" id="inputDuty" placeholder="e.g. 405" style="width:100%;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:14px">
-      
-      <label class="fl">Start Mileage</label>
-      <div style="display:flex;gap:10px;margin-bottom:14px">
-        <input type="number" id="inputMileage" placeholder="0" style="flex:1;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
-        <select id="inputMileageUnit" style="padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
-          <option value="mi">Miles</option>
-          <option value="km">KM</option>
-        </select>
-      </div>
 
-      <label class="fl">Vehicle Height (Manual Entry)</label>
-      <div style="display:flex;gap:10px;margin-bottom:14px">
-        <input type="text" id="inputHeight" placeholder="e.g. 4.4" style="flex:1;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
-        <select id="inputHeightUnit" style="padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
-          <option value="m">Metres</option>
-          <option value="ft">Ft / In</option>
-        </select>
-      </div>
-    </div>
-    
-    <button class="btn" style="width:100%;padding:17px;font-size:17px;margin-bottom:12px" onclick="proceedToCheckType()">Next</button>
-  </section>
-
-  <!-- CHOOSE CHECK TYPE (Full vs Hot Handover) -->
-  <section class="screen" id="screen-check-type">
-    <div class="pod-hero" style="min-height:auto;padding-top:40px">
-      <h1 id="typeTitle">Choose Check Type</h1>
-      <p class="sub" id="typeSub"></p>
-      <button class="btn" style="width:100%;max-width:520px;padding:20px;font-size:18px;margin-bottom:16px" onclick="startCheck(activeCheck.vehicleId, 'full')">
-        🚌 Full 21-Point Walkaround
-      </button>
-      <div id="hotHandoverBtnContainer" style="width:100%;max-width:520px">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- HOT HANDOVER (Defects only) -->
-  <section class="screen" id="screen-hot-handover">
-    <div class="row" style="justify-content:space-between">
-      <div class="muted" id="hotHandoverVehicle" style="font-size:13px"></div>
-      <button class="btn ghost small" onclick="returnToPod()">Cancel</button>
-    </div>
-    <div class="pod-hero" style="min-height:auto;padding-top:40px">
-      <h1 style="font-size:24px">Hot Handover</h1>
-      <p class="sub">Did you find any defects with this vehicle?</p>
-      <div class="stop-actions">
-        <button class="btn success" style="padding:18px;font-size:16px" onclick="submitHotHandover('no_defects')">No — It's defect free</button>
-        <button class="btn danger" style="padding:18px;font-size:16px" onclick="submitHotHandover('has_defects')">Yes — I found a defect</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- SIGN OFF (End of Shift) -->
-  <section class="screen" id="screen-signoff">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h1>End Shift / Sign Off</h1><p class="sub" id="signoffSub"></p></div>
-      <button class="btn ghost small" onclick="returnToPod()">Cancel</button>
-    </div>
-    <div class="card">
-      <label class="fl">End Mileage</label>
-      <div style="display:flex;gap:10px;margin-bottom:14px">
-        <input type="number" id="endMileage" placeholder="0" style="flex:1;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
-        <select id="endMileageUnit" style="padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px">
-          <option value="mi">Miles</option>
-          <option value="km">KM</option>
-        </select>
-      </div>
-
-      <label class="fl">End Fuel %</label>
-      <input type="number" id="endFuel" placeholder="e.g. 75" min="0" max="100" style="width:100%;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:14px">
-
-      <label class="fl">End Adblue % (Optional)</label>
-      <input type="number" id="endAdblue" placeholder="Leave blank if no Adblue" min="0" max="100" style="width:100%;padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:14px">
-    </div>
-
-    <div class="card">
-      <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:12px;cursor:pointer">
-        <input type="checkbox" id="checkExtInt" style="width:20px;height:20px"> 
-        I confirm I have checked the interior and exterior for damage.
-      </label>
-      <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer">
-        <input type="checkbox" id="checkPassengers" style="width:20px;height:20px"> 
-        I confirm there are no remaining passengers on board.
-      </label>
-    </div>
-
-    <button class="btn" style="width:100%;padding:17px;font-size:17px;margin-bottom:12px" onclick="submitSignOff('no_defects')">Sign Off — Vehicle is defect free</button>
-    <button class="btn danger" style="width:100%;padding:17px;font-size:17px" onclick="submitSignOff('has_defects')">Sign Off — I found a defect</button>
-  </section>
   <section class="screen" id="screen-manager">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h1>Transport Manager</h1><p class="sub">Audit-ready compliance view</p></div>
@@ -501,6 +497,7 @@ textarea{
     <div id="managerKpis"></div>
     <div class="tabs">
       <button class="tab active" data-tab="vehicles" onclick="setMgrTab('vehicles')">Vehicles</button>
+      <button class="tab" data-tab="released_today" onclick="setMgrTab('released_today')">Fixed &amp; Released Today</button>
       <button class="tab" data-tab="defects" onclick="setMgrTab('defects')">Defects</button>
       <button class="tab" data-tab="timeline" onclick="setMgrTab('timeline')">Timeline</button>
       <button class="tab" data-tab="export" onclick="setMgrTab('export')">Export</button>
@@ -510,7 +507,7 @@ textarea{
 
   <section class="screen" id="screen-engineer">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h1>Engineer Console</h1><p class="sub">Release authority · 24/7</p></div>
+      <div><h1>Engineer Console</h1><p class="sub">Release authority, Red List &amp; shift overrides · 24/7</p></div>
       <button class="btn ghost small" onclick="backToPod()">Back to pod</button>
     </div>
     <div class="tabs" id="engFilterTabs"></div>
@@ -520,18 +517,33 @@ textarea{
 
 <div class="scan-overlay" id="scanOverlay"></div>
 <div class="photo-overlay" id="photoOverlay" onclick="closePhoto(event)"></div>
+<div class="report-overlay" id="reportOverlay">
+  <div class="report-bar">
+    <div style="font-weight:700;font-size:14px">Operations Report</div>
+    <div class="row" style="gap:8px">
+      <button class="btn small" onclick="printReportOverlay()">🖨 Print</button>
+      <button class="btn ghost small" onclick="closeReportOverlay()">Close</button>
+    </div>
+  </div>
+  <iframe class="report-frame" id="reportFrame"></iframe>
+</div>
 <div class="flash" id="flash"></div>
 
 <script>
 /* ============================================================
    CONSTANTS & UTIL
    ============================================================ */
-const LS_KEY = 'walkaround_v3';
+const LS_KEY = 'walkaround_v4';
+const LOCAL_SESSION_KEY = 'walkaround_local_session_v4';
 const OPS_PHONE = '0800 123 4567';
 const OPS_PHONE_TEL = '08001234567';
+const HOT_HANDOVER_MINS = 30;
+const HOT_HANDOVER_MS = HOT_HANDOVER_MINS * 60 * 1000;
+const HEIGHT_TOLERANCE_M = 0.05;
+const RED_LIST_THRESHOLD = 3;
 
 const STATUS_BADGE = { in_service:'b-green', held:'b-amber', move_to_vmu:'b-blue', attending_yard:'b-amber', vor:'b-red', released:'b-green' };
-const STATUS_LABEL = { in_service:'In service', held:'Held', move_to_vmu:'Move to VMU', attending_yard:'Engineers attending', vor:'VOR', released:'Released' };
+const STATUS_LABEL = { in_service:'In service', held:'Held', move_to_vmu:'Move to VMU', attending_yard:'Engineers attending', vor:'VOR', released:'In service' };
 const DRIVER_FACING_UPDATE = { move_to_vmu:'Engineer has authorised movement to VMU', attending_yard:'Engineers are on their way to the yard', vor:'Vehicle is VOR — workshop required', released:'Vehicle has been released by engineer' };
 const STATUS_PRIORITY = { vor:0, held:1, attending_yard:1, move_to_vmu:1, released:2, in_service:3 };
 
@@ -560,33 +572,101 @@ const WALKAROUND_ITEMS = [
 ];
 function buildTemplate(list){ return list.map((x,i)=>({id:'itm_'+i,seq:i,cat:x[0],prompt:x[1],safetyItem:x[2]})); }
 const TEMPLATES = { 'double-decker': buildTemplate(WALKAROUND_ITEMS), 'minibus': buildTemplate(WALKAROUND_ITEMS) };
-const TEMPLATE_VERSION = 3;
+const TEMPLATE_VERSION = 4;
 
 function uid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;const v=c==='x'?r:(r&0x3|0x8);return v.toString(16)})}
 function nowISO(){return new Date().toISOString()}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function fmt(ts){if(!ts)return '—';const d=new Date(ts);return d.toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
 function fmtTime(ts){if(!ts)return '—';const d=new Date(ts);return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function fmtDateTime(ts){if(!ts)return '';const d=new Date(ts);return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function isSameLocalDay(tsA, tsB){
+  if(!tsA || !tsB) return false;
+  const a = new Date(tsA), b = new Date(tsB);
+  return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+}
+function isToday(ts){ return isSameLocalDay(ts, Date.now()); }
 function durationBetween(from,to){
   if(!from) return '';
   const a=new Date(from).getTime(); const b=to?new Date(to).getTime():Date.now();
-  const mins=Math.floor((b-a)/60000);
+  const mins=Math.max(0, Math.floor((b-a)/60000));
   if(mins<1) return '<1m';
   if(mins<60) return mins+'m';
   const h=Math.floor(mins/60), m=mins%60;
   return m?`${h}h ${m}m`:`${h}h`;
 }
 function timeAgo(ts){ if(!ts) return ''; return durationBetween(ts, null)+' ago'; }
+function getMileageUnit(v){ return v && v.hasTacho ? 'km' : 'miles'; }
+function metersToFtIn(m){
+  const totalIn = Math.round(m / 0.0254);
+  return { ft: Math.floor(totalIn / 12), inches: totalIn % 12 };
+}
+function formatHeightDisplay(m){
+  if(!m) return '—';
+  const {ft, inches} = metersToFtIn(m);
+  return `${Number(m).toFixed(2)}m (${ft}ft ${inches}in)`;
+}
+function getHotHandoverEligibility(v){
+  if (!v || !['in_service','released'].includes(v.status) || v.activeSession || !v.lastSignedOffAt) {
+    return { eligible: false, elapsedMins: null, remainingMins: 0 };
+  }
+  const diffMs = Date.now() - new Date(v.lastSignedOffAt).getTime();
+  const elapsedMins = Math.max(0, Math.floor(diffMs / 60000));
+  const eligible = diffMs >= 0 && diffMs <= HOT_HANDOVER_MS;
+  const remainingMins = eligible ? Math.max(1, Math.ceil((HOT_HANDOVER_MS - diffMs) / 60000)) : 0;
+  return { eligible, elapsedMins, remainingMins };
+}
+function redListKey(vehicleId, itemCat){ return `${vehicleId}::${itemCat}`; }
+function getRedListItems(){
+  const cleared = (DB && DB.redListCleared) || {};
+  const groups = {};
+  (DB.defects || []).forEach(d => {
+    const key = redListKey(d.vehicleId, d.itemCat);
+    const clr = cleared[key];
+    if (clr && clr.clearedAt && d.reportedAt <= clr.clearedAt) return;
+    if (!groups[key]) groups[key] = { key, vehicleId: d.vehicleId, vehicleReg: d.vehicleReg, itemCat: d.itemCat, defects: [], checkIds: new Set() };
+    groups[key].defects.push(d);
+    if (d.checkId) groups[key].checkIds.add(d.checkId);
+  });
+  return Object.values(groups)
+    .filter(g => g.checkIds.size >= RED_LIST_THRESHOLD)
+    .map(g => {
+      const v = DB.vehicles.find(x => x.id === g.vehicleId);
+      const sorted = g.defects.slice().sort((a,b) => a.reportedAt < b.reportedAt ? 1 : -1);
+      return {
+        key: g.key,
+        vehicleId: g.vehicleId,
+        vehicleReg: g.vehicleReg,
+        fleet: v ? v.fleet : '',
+        itemCat: g.itemCat,
+        count: g.checkIds.size,
+        defects: sorted,
+        latestAt: sorted[0] ? sorted[0].reportedAt : null,
+      };
+    })
+    .sort((a,b) => (b.count - a.count) || (a.latestAt < b.latestAt ? 1 : -1));
+}
+function getReleasedTodayRecords(){
+  return (DB.checks || [])
+    .filter(c => c.releasedAt && isToday(c.releasedAt))
+    .slice()
+    .sort((a,b) => a.releasedAt < b.releasedAt ? 1 : -1);
+}
 
 /* ============================================================
    STATE
    ============================================================ */
 let DB = null;
+let localSession = null;
+let activeShiftDraft = null;
 let activeCheck = null;
+let activeHotHandover = null;
+let activeSignoff = null;
 let online = true;
 let mgrTab = 'vehicles';
-let mgrFilter = 'all'; // all | attention | in_service
-let engFilter = 'all'; // all | held | move_to_vmu | attending_yard | vor
+let mgrFilter = 'all';
+let mgrDefectFilter = 'all';
+let engFilter = 'all';
 let scanIdx = 0;
 let waitingCheckId = null;
 let lastSubmittedId = null;
@@ -594,27 +674,67 @@ let engineerVehicleId = null;
 let lastDriverScreen = 'pod';
 
 /* ============================================================
-   DB
+   DB & MIGRATION
    ============================================================ */
 function seed(){
   return {
+    config:{ engineerBypassPin:'9999' },
+    redListCleared:{},
+    redListLog:[],
     drivers:[
       {id:'D4471',name:'Dave Okafor',depot:'North'},
       {id:'D2210',name:'Priya Shah',depot:'North'},
       {id:'D8890',name:'Tom Reilly',depot:'North'},
     ],
     vehicles:[
-      {id:'v1',reg:'YT24 ABC',fleet:'412',type:'double-decker',status:'in_service'},
-      {id:'v2',reg:'YT24 DEF',fleet:'418',type:'double-decker',status:'in_service'},
-      {id:'v3',reg:'YT23 GHI',fleet:'305',type:'minibus',status:'in_service'},
-      {id:'v4',reg:'YT22 JKL',fleet:'291',type:'double-decker',status:'in_service'},
-      {id:'v5',reg:'YT24 MNO',fleet:'420',type:'minibus',status:'in_service'},
+      {id:'v1',reg:'YT24 ABC',fleet:'412',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:142310,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
+      {id:'v2',reg:'YT24 DEF',fleet:'418',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:98420,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
+      {id:'v3',reg:'YT23 GHI',fleet:'305',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.75,lastMileage:64120,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
+      {id:'v4',reg:'YT22 JKL',fleet:'291',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.42,lastMileage:215800,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
+      {id:'v5',reg:'YT24 MNO',fleet:'420',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.80,lastMileage:31050,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
     ],
     devices:[{id:'TAB-07',battery:84,pod:'North Pod A'},{id:'TAB-08',battery:62,pod:'North Pod A'}],
-    checks:[], defects:[], session:null,
+    checks:[], defects:[],
   };
 }
 
+function normalizeDB(raw){
+  const base = seed();
+  const data = raw && typeof raw === 'object' ? raw : base;
+  data.config = Object.assign({}, base.config, data.config || {});
+  data.redListCleared = data.redListCleared && typeof data.redListCleared === 'object' ? data.redListCleared : {};
+  data.redListLog = Array.isArray(data.redListLog) ? data.redListLog : [];
+  data.drivers = Array.isArray(data.drivers) && data.drivers.length ? data.drivers : base.drivers;
+  data.devices = Array.isArray(data.devices) && data.devices.length ? data.devices : base.devices;
+  data.checks = Array.isArray(data.checks) ? data.checks : [];
+  data.defects = Array.isArray(data.defects) ? data.defects : [];
+  data.vehicles = (Array.isArray(data.vehicles) && data.vehicles.length ? data.vehicles : base.vehicles).map(v => {
+    const def = base.vehicles.find(b => b.id === v.id) || {};
+    return Object.assign({
+      hasTacho: def.hasTacho !== undefined ? def.hasTacho : (v.type !== 'minibus'),
+      hasAdblue: def.hasAdblue !== undefined ? def.hasAdblue : (v.type !== 'minibus'),
+      heightMeters: def.heightMeters || (v.type === 'minibus' ? 2.75 : 4.38),
+      lastMileage: def.lastMileage || null,
+      lastSignedOffAt: null,
+      lastSignedOffBy: null,
+      activeSession: null,
+    }, v);
+  });
+  return data;
+}
+
+function loadLocalSession(){
+  try {
+    const s = localStorage.getItem(LOCAL_SESSION_KEY);
+    return s ? JSON.parse(s) : null;
+  } catch(e){ return null; }
+}
+function saveLocalSession(){
+  try {
+    if (localSession) localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localSession));
+    else localStorage.removeItem(LOCAL_SESSION_KEY);
+  } catch(e){}
+}
 
 /* ============================================================
    NAV
@@ -623,7 +743,9 @@ function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
   document.querySelector('main').scrollTop = 0;
-  if (['pod','vehicle','check','summary','stop','waiting','done'].includes(name)) lastDriverScreen = name;
+  if (['pod','vehicle','shift-start','hot-handover','signoff','check','summary','stop','waiting','done'].includes(name)) {
+    lastDriverScreen = name;
+  }
 }
 function updateTopbar(){
   document.getElementById('netPill').className = 'pill ' + (online?'on':'off');
@@ -631,17 +753,26 @@ function updateTopbar(){
   document.getElementById('queueCount').textContent = DB.checks.filter(c=>!c.synced).length;
   const op = document.getElementById('offlinePill');
   if (op) op.style.display = online ? 'none' : 'inline-flex';
+  const hhop = document.getElementById('hhOfflinePill');
+  if (hhop) hhop.style.display = online ? 'none' : 'inline-flex';
 }
 function goToDriverView(){
   switch(lastDriverScreen){
-    case 'check': if(activeCheck){ if(activeCheck.idx>=activeCheck.items.length) renderSummary(); else {renderCheckItem(); showScreen('check');} } else if(DB.session){renderVehicleSelect();showScreen('vehicle');} else renderPod(); break;
-    case 'summary': if(activeCheck) renderSummary(); else if(DB.session){renderVehicleSelect();showScreen('vehicle');} else renderPod(); break;
-    case 'stop': if(lastSubmittedId&&DB.checks.find(c=>c.id===lastSubmittedId)){renderStopScreen();showScreen('stop');} else if(DB.session){renderVehicleSelect();showScreen('vehicle');} else renderPod(); break;
-    case 'waiting': if(waitingCheckId&&DB.checks.find(c=>c.id===waitingCheckId)){renderWaiting();showScreen('waiting');} else if(lastSubmittedId&&DB.checks.find(c=>c.id===lastSubmittedId)){renderStopScreen();showScreen('stop');} else if(DB.session){renderVehicleSelect();showScreen('vehicle');} else renderPod(); break;
-    case 'done': if(lastSubmittedId&&DB.checks.find(c=>c.id===lastSubmittedId)){renderDoneNil();showScreen('done');} else if(DB.session){renderVehicleSelect();showScreen('vehicle');} else renderPod(); break;
-    case 'vehicle': if(DB.session){renderVehicleSelect();showScreen('vehicle');} else renderPod(); break;
+    case 'shift-start': if(activeShiftDraft){ renderShiftStart(); showScreen('shift-start'); } else goFallbackDriver(); break;
+    case 'hot-handover': if(activeHotHandover){ renderHotHandover(); showScreen('hot-handover'); } else goFallbackDriver(); break;
+    case 'signoff': if(activeSignoff){ renderSignoff(); showScreen('signoff'); } else goFallbackDriver(); break;
+    case 'check': if(activeCheck){ if(activeCheck.idx>=activeCheck.items.length) renderSummary(); else {renderCheckItem(); showScreen('check');} } else goFallbackDriver(); break;
+    case 'summary': if(activeCheck) renderSummary(); else goFallbackDriver(); break;
+    case 'stop': if(lastSubmittedId&&DB.checks.find(c=>c.id===lastSubmittedId)){renderStopScreen();showScreen('stop');} else goFallbackDriver(); break;
+    case 'waiting': if(waitingCheckId&&DB.checks.find(c=>c.id===waitingCheckId)){renderWaiting();showScreen('waiting');} else if(lastSubmittedId&&DB.checks.find(c=>c.id===lastSubmittedId)){renderStopScreen();showScreen('stop');} else goFallbackDriver(); break;
+    case 'done': if(lastSubmittedId&&DB.checks.find(c=>c.id===lastSubmittedId)){renderDoneScreen();showScreen('done');} else goFallbackDriver(); break;
+    case 'vehicle': goFallbackDriver(); break;
     default: renderPod();
   }
+}
+function goFallbackDriver(){
+  if (localSession){ renderVehicleSelect(); showScreen('vehicle'); }
+  else renderPod();
 }
 
 /* ============================================================
@@ -649,30 +780,67 @@ function goToDriverView(){
    ============================================================ */
 function renderPod(){
   const dev = DB.devices[0];
-  document.getElementById('podDevice').innerHTML = `<span>📱 ${dev.id}</span><span>🔋 ${dev.battery}%</span><span>🏢 ${dev.pod}</span>`;
-  document.getElementById('podDrivers').innerHTML = DB.drivers.map(d=>`<button class="btn ghost" onclick="login('${d.id}')">${d.name.split(' ')[0]}</button>`).join('');
+  document.getElementById('podDevice').innerHTML = `<span>📱 ${esc(dev.id)}</span><span>🔋 ${dev.battery}%</span><span>🏢 ${esc(dev.pod)}</span>`;
+  document.getElementById('podDrivers').innerHTML = DB.drivers.map(d=>{
+    const activeVeh = DB.vehicles.find(v => v.activeSession && v.activeSession.driverId === d.id);
+    const tag = activeVeh ? ` (${activeVeh.fleet})` : '';
+    return `<button class="btn ghost" onclick="login('${d.id}')">${esc(d.name.split(' ')[0])}${esc(tag)}</button>`;
+  }).join('');
   showScreen('pod');
 }
 function tapCard(){ login('D4471'); }
 function login(driverId){
   const d = DB.drivers.find(x=>x.id===driverId); if(!d) return;
   DB.devices[0].battery = Math.max(20, DB.devices[0].battery - 2);
-  DB.session = {driverId:d.id, deviceId:DB.devices[0].id, startedAt:nowISO()};
-  saveDB(); renderVehicleSelect(); showScreen('vehicle');
+  localSession = {driverId:d.id, deviceId:DB.devices[0].id, startedAt:nowISO()};
+  saveLocalSession();
+  saveDB();
+  renderVehicleSelect();
+  showScreen('vehicle');
 }
-function logout(){ DB.session = null; saveDB(); renderPod(); }
+function logout(){
+  localSession = null;
+  saveLocalSession();
+  renderPod();
+}
 function renderVehicleSelect(){
-  const d = DB.drivers.find(x=>x.id===DB.session.driverId);
+  if (!localSession){ renderPod(); return; }
+  const d = DB.drivers.find(x=>x.id===localSession.driverId);
+  if (!d){ logout(); return; }
+  const activeVeh = DB.vehicles.find(v => v.activeSession && v.activeSession.driverId === d.id);
   document.getElementById('vehGreeting').textContent = 'Hi ' + d.name.split(' ')[0];
-  document.getElementById('vehSub').textContent = `${d.depot} depot · ${DB.session.deviceId} · ${d.id}`;
+  document.getElementById('vehSub').textContent = `${d.depot} depot · ${localSession.deviceId} · ${d.id}` + (activeVeh ? ` · Signed onto ${activeVeh.reg} (Bus ${activeVeh.fleet})` : '');
+  document.getElementById('simFleetGrid').innerHTML = DB.vehicles.map(v => {
+    let statusTag = '<span class="badge b-green">Available</span>';
+    if (!['in_service','released'].includes(v.status)) {
+      statusTag = `<span class="badge ${STATUS_BADGE[v.status]||'b-grey'}">${STATUS_LABEL[v.status]||v.status}</span>`;
+    } else if (v.activeSession) {
+      const isMe = v.activeSession.driverId === d.id;
+      statusTag = isMe
+        ? `<span class="badge b-amber">Signed on (You)</span>`
+        : `<span class="badge b-red">Signed on: ${esc(v.activeSession.driverName.split(' ')[0])}</span>`;
+    } else {
+      const hh = getHotHandoverEligibility(v);
+      if (hh.eligible) statusTag = `<span class="badge b-blue">Hot (${hh.remainingMins}m left)</span>`;
+    }
+    return `<button class="sim-veh-btn" onclick="scanSpecificVehicle('${v.id}')">
+      <div style="font-weight:700;font-size:13px">${esc(v.reg)}</div>
+      <div class="muted" style="font-size:11px;margin:2px 0 6px">Bus ${esc(v.fleet)} · ${v.hasTacho?'Tacho (km)':'Miles'}</div>
+      ${statusTag}
+    </button>`;
+  }).join('');
 }
 
 /* ============================================================
-   QR SCAN
+   QR SCAN & VEHICLE GATE
    ============================================================ */
 function scanVehicle(){
   const v = DB.vehicles[scanIdx % DB.vehicles.length]; scanIdx++;
   showScan(v);
+}
+function scanSpecificVehicle(vehicleId){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (v) showScan(v);
 }
 function showScan(v){
   const el = document.getElementById('scanOverlay');
@@ -685,90 +853,25 @@ function showScan(v){
     <div class="scan-status">Position the vehicle QR code within the frame</div>
     <button class="btn ghost" onclick="closeScan()">Cancel</button>`;
   el.classList.add('active');
-  setTimeout(()=>{ if(el.classList.contains('active')) renderScanResult(v); }, 1500);
+  setTimeout(()=>{ if(el.classList.contains('active')) renderScanResult(v); }, 950);
 }
 
-function renderScanResult(v){
-  const el = document.getElementById('scanOverlay');
-  const state = getVehicleGate(v);
-  let html = '';
-
-  if (state.block){
-    html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">${state.icon}</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
-        <h2 style="color:${state.color}">${state.title}</h2>
-        <div class="muted" style="max-width:340px;font-size:14px">${state.msg}</div>
-      </div>
-      <div class="scan-actions">
-        <a class="btn danger" style="text-decoration:none;text-align:center;padding:14px" href="tel:${OPS_PHONE_TEL}">📞 Phone Operations — ${OPS_PHONE}</a>
-        ${state.title.includes('SIGNED ON') ? `<button class="btn ghost" onclick="engineerOverrideSignOn('${v.id}')">🔧 Engineer Override</button>` : ''}
-        <button class="btn ghost" onclick="scanVehicle()">Scan another vehicle</button>
-        <button class="btn ghost" onclick="closeScan()">Cancel</button>
-      </div>`;
-  } else if (state.signoff){
-    html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">🏁</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
-        <h2 style="color:#93c5fd">END OF SHIFT</h2>
-        <div class="muted" style="max-width:360px;font-size:14px">You are currently signed on to this vehicle. Ready to sign off?</div>
-      </div>
-      <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="closeScan();openSignOff('${v.id}')">End Shift / Sign Off</button>
-        <button class="btn ghost" onclick="closeScan()">Cancel</button>
-      </div>`;
-  } else if (state.movement){
-    const isOriginal = DB.session && DB.session.driverId === state.check.driverId;
-    html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">🚚</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
-        <h2 style="color:#93c5fd">MOVE TO VMU</h2>
-        <div class="muted" style="max-width:360px;font-size:14px">${isOriginal?'Engineer has authorised you to drive this vehicle to the VMU. Acknowledge to start the movement.':`You are not the reporting driver. Confirm you are moving this vehicle to the VMU on behalf of ${state.reporterName}.`}</div>
-      </div>
-      <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="acknowledgeMovement('${v.id}')">Acknowledge movement</button>
-        <button class="btn ghost" onclick="closeScan()">Cancel</button>
-      </div>`;
-  } else if (state.cleared){
-    const c = state.check; const sameDriver = DB.session && DB.session.driverId === c.driverId;
-    html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">✅</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
-        <h2 style="color:#6ee7a0">CLEARED</h2>
-        <div class="muted" style="max-width:340px;font-size:14px;margin-top:4px">${c.releaseBasis} by ${c.releasedBy} at ${fmt(c.releasedAt)}</div>
-      </div>
-      <div class="scan-actions">
-        ${sameDriver ? `<button class="btn success" style="padding:16px" onclick="startShiftFromCleared('${v.id}')">Start shift</button>`
-         : `<button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', false)">Start your check</button>`}
-        <button class="btn ghost" onclick="closeScan()">Cancel</button>
-      </div>`;
-  } else {
-    html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">✅</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">Vehicle detected</div>
-        <h2>${v.reg}</h2>
-        <div class="muted">Bus ${v.fleet} · ${v.type}</div>
-      </div>
-      <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="handleStartShiftClick('${v.id}', ${state.canHotHandover})">Start Shift</button>
-        <button class="btn ghost" onclick="scanVehicle()">Scan again</button>
-        <button class="btn ghost" onclick="closeScan()">Cancel</button>
-      </div>`;
-  }
-  el.innerHTML = html;
-}
-
-function handleStartShiftClick(vehicleId, hotHandover) {
-  closeScan();
-  openShiftStart(vehicleId, hotHandover);
-}
-  function getVehicleGate(v){
+function getVehicleGate(v){
   if (v.status === 'vor') return {block:true, icon:'⛔', title:'VOR — DO NOT MOVE', color:'#f87171', msg:'Vehicle off road. Phone Operations for a replacement.'};
   if (v.status === 'held') {
     const c = DB.checks.find(x=>x.id===v.heldCheckId);
-    return {block:true, icon:'⚠️', title:'VEHICLE HELD', color:'#fbbf24', msg:`A defect is pending engineer review. Do not move. Phone Operations.`};
+    return {block:true, icon:'⚠️', title:'VEHICLE HELD', color:'#fbbf24', msg:`A defect is pending engineer review (reported ${c?fmtTime(c.submittedAt):'—'}). Do not move. Phone Operations.`};
   }
-  if (v.status === 'attending_yard') return {block:true, icon:'🔧', title:'ENGINEERS ATTENDING', color:'#fbbf24', msg:'Engineers are on their way to this vehicle. Do not use. Phone Operations.'};
+  if (v.status === 'attending_yard') return {block:true, icon:'🔧', title:'ENGINEERS ATTENDING', color:'#fbbf24', msg:'Engineers are on their way to this vehicle. Do not use. Phone Operations for a replacement.'};
+
+  // Single-vehicle driver lock: if the logged-in driver is already signed onto a DIFFERENT vehicle, block everything until they sign off that vehicle first!
+  if (localSession) {
+    const otherActive = DB.vehicles.find(other => other.id !== v.id && other.activeSession && other.activeSession.driverId === localSession.driverId);
+    if (otherActive) {
+      return { driverSignedOnElsewhere: true, activeVehicle: otherActive, activeSession: otherActive.activeSession };
+    }
+  }
+
   if (v.status === 'move_to_vmu') {
     const c = DB.checks.find(x=>x.id===v.heldCheckId);
     const reporter = c ? DB.drivers.find(d=>d.id===c.driverId) : null;
@@ -776,27 +879,20 @@ function handleStartShiftClick(vehicleId, hotHandover) {
   }
   if (v.status === 'released') {
     const c = DB.checks.find(x=>x.id===v.heldCheckId);
-    return {cleared:true, check:c};
+    if (c && c.checkKind !== 'sign_off' && localSession && localSession.driverId === c.driverId) {
+      return {cleared:true, check:c};
+    }
+    // Released from sign-off or another driver scanning -> treat as available for normal check/handover
   }
-
-  const currentDriver = (DB && DB.session) ? DB.session.driverId : null;
-  
-  if (v.signedOnBy && v.signedOnBy !== currentDriver) {
-    return {block:true, icon:'👤', title:'SIGNED ON BY ANOTHER DRIVER', color:'#fbbf24', msg:`This vehicle is currently signed on by ${v.signedOnBy}. If they have abandoned it, you need an engineer override.`};
+  if (v.activeSession) {
+    const sameDriver = localSession && localSession.driverId === v.activeSession.driverId;
+    if (sameDriver) return { sameDriverSignOff: true, session: v.activeSession };
+    return { lockedByOther: true, session: v.activeSession };
   }
-
-  if (v.signedOnBy === currentDriver && currentDriver !== null) {
-    return {signoff:true, vehicle:v}; // Triggers the End of Shift screen
-  }
-
-  let canHotHandover = false;
-  if (v.lastSignedOffAt) {
-    const minsSinceSignOff = (Date.now() - new Date(v.lastSignedOffAt).getTime()) / 60000;
-    if (minsSinceSignOff <= 30) canHotHandover = true;
-  }
-
-  return {start:true, canHotHandover};
+  const hh = getHotHandoverEligibility(v);
+  return { available: true, hotEligible: hh.eligible, elapsedMins: hh.elapsedMins, remainingMins: hh.remainingMins };
 }
+
 function renderScanResult(v){
   const el = document.getElementById('scanOverlay');
   const state = getVehicleGate(v);
@@ -805,78 +901,188 @@ function renderScanResult(v){
   if (state.block){
     html = `<div class="scan-result">
         <div style="font-size:52px;margin-bottom:6px">${state.icon}</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
         <h2 style="color:${state.color}">${state.title}</h2>
-        <div class="muted" style="max-width:340px;font-size:14px">${state.msg}</div>
+        <div class="muted" style="max-width:360px;font-size:14px">${esc(state.msg)}</div>
       </div>
       <div class="scan-actions">
         <a class="btn danger" style="text-decoration:none;text-align:center;padding:14px" href="tel:${OPS_PHONE_TEL}">📞 Phone Operations — ${OPS_PHONE}</a>
-        ${state.title.includes('SIGNED ON') ? `<button class="btn ghost" onclick="engineerOverrideSignOn('${v.id}')">🔧 Engineer Override</button>` : ''}
         <button class="btn ghost" onclick="scanVehicle()">Scan another vehicle</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
-  } else if (state.signoff){
+  } else if (state.driverSignedOnElsewhere){
+    const av = state.activeVehicle;
+    const as = state.activeSession;
     html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">🏁</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
-        <h2 style="color:#93c5fd">END OF SHIFT</h2>
-        <div class="muted" style="max-width:360px;font-size:14px">You are currently signed on to this vehicle. Ready to sign off?</div>
+        <div style="font-size:52px;margin-bottom:6px">🚫</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
+        <h2 style="color:#f87171">SIGN OFF CURRENT VEHICLE FIRST</h2>
+        <div class="muted" style="max-width:380px;font-size:14px">
+          You are currently signed on to <b>${esc(av.reg)}</b> (Bus ${esc(av.fleet)}, Duty <b>${esc(as.dutyNumber)}</b>) since ${fmtTime(as.signedOnAt)}.
+          Please scan and sign off ${esc(av.reg)} before checking or signing onto another vehicle.
+        </div>
       </div>
       <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="closeScan();openSignOff('${v.id}')">End Shift / Sign Off</button>
+        <button class="btn warn" style="padding:16px" onclick="scanSpecificVehicle('${av.id}')">Scan ${esc(av.reg)} to Sign Off</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   } else if (state.movement){
-    // ... (Keep existing movement code) ...
-    const isOriginal = DB.session && DB.session.driverId === state.check.driverId;
+    const isOriginal = localSession && localSession.driverId === state.check.driverId;
     html = `<div class="scan-result">
         <div style="font-size:52px;margin-bottom:6px">🚚</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
         <h2 style="color:#93c5fd">MOVE TO VMU</h2>
-        <div class="muted" style="max-width:360px;font-size:14px">${isOriginal?'Engineer has authorised you to drive this vehicle to the VMU. Acknowledge to start the movement.':`You are not the reporting driver. Confirm you are moving this vehicle to the VMU on behalf of ${state.reporterName}.`}</div>
+        <div class="muted" style="max-width:360px;font-size:14px">${isOriginal?'Engineer has authorised you to drive this vehicle to the VMU. Acknowledge to start the movement.':`You are not the reporting driver. Confirm you are moving this vehicle to the VMU on behalf of ${esc(state.reporterName)}.`}</div>
       </div>
       <div class="scan-actions">
         <button class="btn" style="padding:16px" onclick="acknowledgeMovement('${v.id}')">Acknowledge movement</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   } else if (state.cleared){
-    // ... (Keep existing cleared code) ...
-    const c = state.check; const sameDriver = DB.session && DB.session.driverId === c.driverId;
+    const c = state.check;
     html = `<div class="scan-result">
         <div style="font-size:52px;margin-bottom:6px">✅</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${v.reg} · Bus ${v.fleet}</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
         <h2 style="color:#6ee7a0">CLEARED</h2>
-        <div class="muted" style="max-width:340px;font-size:14px;margin-top:4px">${c.releaseBasis} by ${c.releasedBy} at ${fmt(c.releasedAt)}</div>
+        <div class="muted" style="max-width:340px;font-size:14px;margin-top:4px">${c?`${esc(c.releaseBasis)} by ${esc(c.releasedBy)} at ${fmt(c.releasedAt)}`:'Released by engineer'}</div>
+        ${c?`<div class="muted" style="font-size:12px;margin-top:8px">Previous check by ${esc(c.driverId)} at ${fmt(c.submittedAt)}</div>`:''}
       </div>
       <div class="scan-actions">
-        ${sameDriver ? `<button class="btn success" style="padding:16px" onclick="startShiftFromCleared('${v.id}')">Start shift</button>`
-         : `<button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', false)">Start your check</button>`}
+        <button class="btn success" style="padding:16px" onclick="startShiftFromCleared('${v.id}')">Confirm &amp; start shift — no fresh check needed</button>
+        <button class="btn ghost" onclick="closeScan();beginShiftStart('${v.id}','full_walkaround')">Do a fresh walkaround check anyway</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else if (state.sameDriverSignOff){
+    const s = state.session;
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">🔑</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
+        <h2 style="color:#fbbf24">SIGNED ON — YOUR ACTIVE VEHICLE</h2>
+        <div class="muted" style="max-width:380px;font-size:14px">
+          You (${esc(s.driverName)}) are signed onto this vehicle on Duty <b>${esc(s.dutyNumber)}</b> since ${fmtTime(s.signedOnAt)} (${durationBetween(s.signedOnAt,null)} ago).
+          Scan &amp; sign off before leaving the vehicle for any break or end of run.
+        </div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn warn" style="padding:16px" onclick="closeScan();startSignoff('${v.id}')">Sign Off Vehicle</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel — stay signed on</button>
+      </div>`;
+  } else if (state.lockedByOther){
+    const s = state.session;
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">🔒</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
+        <h2 style="color:#f87171">VEHICLE SIGNED ON</h2>
+        <div class="muted" style="max-width:380px;font-size:14px">
+          <b>${esc(s.driverName)}</b> (${esc(s.driverId)}, Duty <b>${esc(s.dutyNumber)}</b>) is currently signed onto this vehicle since ${fmtTime(s.signedOnAt)} (${durationBetween(s.signedOnAt,null)} ago).
+          Another driver cannot sign on until they sign off, or an engineer overrides the session.
+        </div>
+        <div id="pinBypassPanel" style="display:none;width:100%;max-width:360px;margin-top:16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px">
+          <label class="fl" style="margin-top:0">Engineer Bypass PIN</label>
+          <input type="password" id="bypassPinInput" inputmode="numeric" placeholder="Enter Engineer PIN" />
+          <label class="fl">Reason (optional)</label>
+          <input type="text" id="bypassReasonInput" placeholder="e.g. Driver went sick / left vehicle" />
+          <div id="bypassPinErr" class="form-err">Incorrect Engineer PIN.</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn danger" style="flex:1" onclick="submitEngineerBypass('${v.id}')">Force Sign-Off &amp; Start Full Check</button>
+          </div>
+        </div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn warn" id="showBypassBtn" style="padding:14px" onclick="document.getElementById('pinBypassPanel').style.display='block';this.style.display='none'">🔧 Engineer Bypass (PIN)</button>
+        <button class="btn ghost" onclick="scanVehicle()">Scan another vehicle</button>
+        <button class="btn ghost" onclick="closeScan()">Cancel</button>
+      </div>`;
+  } else if (state.hotEligible){
+    html = `<div class="scan-result">
+        <div style="font-size:52px;margin-bottom:6px">⚡</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)}</div>
+        <h2 style="color:#38bdf8">HOT HANDOVER AVAILABLE</h2>
+        <div class="muted" style="max-width:380px;font-size:14px">
+          Signed off by <b>${esc(v.lastSignedOffBy||'previous driver')}</b> <b>${state.elapsedMins}m ago</b> (${state.remainingMins}m left in the 30-minute window).
+          Choose Hot Handover or a Full Walkaround Check.
+        </div>
+      </div>
+      <div class="scan-actions">
+        <button class="btn" style="padding:16px" onclick="closeScan();beginShiftStart('${v.id}','hot_handover')">⚡ Hot Handover</button>
+        <button class="btn ghost" style="padding:14px" onclick="closeScan();beginShiftStart('${v.id}','full_walkaround')">📋 Full Walkaround Check</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   } else {
-    // NEW LOGIC: Start Shift
+    const expiredMsg = v.lastSignedOffAt
+      ? `Last signed off by ${esc(v.lastSignedOffBy||'previous driver')} ${state.elapsedMins}m ago (over 30 mins). Full Walkaround Check required.`
+      : `No recent verified sign-off within 30 minutes. Full Walkaround Check required.`;
     html = `<div class="scan-result">
-        <div style="font-size:52px;margin-bottom:6px">✅</div>
-        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">Vehicle detected</div>
-        <h2>${v.reg}</h2>
-        <div class="muted">Bus ${v.fleet} · ${v.type}</div>
+        <div style="font-size:52px;margin-bottom:6px">📋</div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px">${esc(v.reg)} · Bus ${esc(v.fleet)} · ${v.hasTacho?'Tacho (km)':'Non-tacho (miles)'}</div>
+        <h2>FULL CHECK REQUIRED</h2>
+        <div class="muted" style="max-width:360px;font-size:14px">${expiredMsg}</div>
       </div>
       <div class="scan-actions">
-        <button class="btn" style="padding:16px" onclick="closeScan();openShiftStart('${v.id}', ${state.canHotHandover})">Start Shift</button>
-        <button class="btn" style="padding:16px" onclick="handleStartShiftClick('${v.id}', ${state.canHotHandover})">Start Shift</button>
+        <button class="btn" style="padding:16px" onclick="closeScan();beginShiftStart('${v.id}','full_walkaround')">Start Full Walkaround Check</button>
+        <button class="btn ghost" onclick="scanVehicle()">Scan again</button>
         <button class="btn ghost" onclick="closeScan()">Cancel</button>
       </div>`;
   }
   el.innerHTML = html;
 }
+
+function submitEngineerBypass(vehicleId){
+  const pin = (document.getElementById('bypassPinInput')?.value || '').trim();
+  const reason = (document.getElementById('bypassReasonInput')?.value || '').trim() || 'Engineer PIN bypass at scanner';
+  const expectedPin = (DB.config && DB.config.engineerBypassPin) || '9999';
+  if (pin !== expectedPin) {
+    document.getElementById('bypassPinErr').classList.add('show');
+    return;
+  }
+  forceClearVehicleSession(vehicleId, `Scanner PIN (${localSession ? localSession.driverId : 'Driver'})`, reason);
+  closeScan();
+  beginShiftStart(vehicleId, 'full_walkaround');
+}
+
+function forceClearVehicleSession(vehicleId, actor, reason){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (!v || !v.activeSession) return;
+  const prev = v.activeSession;
+  const ts = nowISO();
+  DB.checks.push({
+    id: uid(),
+    checkKind: 'engineer_bypass',
+    driverId: prev.driverId,
+    vehicleId: v.id,
+    vehicleReg: v.reg,
+    deviceId: localSession ? localSession.deviceId : 'ENG-CONSOLE',
+    templateVersion: TEMPLATE_VERSION,
+    startedAt: prev.signedOnAt,
+    submittedAt: ts,
+    durationMins: Math.max(1, Math.round((new Date(ts) - new Date(prev.signedOnAt))/60000)),
+    dutyNumber: prev.dutyNumber,
+    mileage: prev.startMileage,
+    mileageUnit: prev.mileageUnit,
+    result: 'engineer_bypass',
+    status: 'bypassed',
+    responses: [],
+    synced: false, syncedAt: null,
+    events: [{type:'ENGINEER_BYPASS_SIGN_OFF', actor, ts, note:`Cleared ${prev.driverName} (${prev.driverId}, Duty ${prev.dutyNumber}): ${reason}`}]
+  });
+  v.activeSession = null;
+  v.lastSignedOffAt = null;
+  v.lastSignedOffBy = null;
+  saveDB();
+  attemptSync();
+  updateTopbar();
+}
+
+function closeScan(){ document.getElementById('scanOverlay').classList.remove('active'); }
+
 function acknowledgeMovement(vehicleId){
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   const c = DB.checks.find(x=>x.id===v.heldCheckId);
-  const isOriginal = DB.session.driverId === c.driverId;
-  c.movementAcknowledgedBy = DB.session.driverId;
+  const isOriginal = localSession.driverId === c.driverId;
+  c.movementAcknowledgedBy = localSession.driverId;
   c.movementAcknowledgedAt = nowISO();
   if (!isOriginal) c.movementProxyFor = c.driverId;
-  c.events.push({type:'MOVEMENT_ACKNOWLEDGED', actor:DB.session.driverId, ts:nowISO(), note:isOriginal?'Original driver moving to VMU':`Proxy movement on behalf of ${c.driverId}`});
+  c.events.push({type:'MOVEMENT_ACKNOWLEDGED', actor:localSession.driverId, ts:nowISO(), note:isOriginal?'Original driver moving to VMU':`Proxy movement on behalf of ${c.driverId}`});
   saveDB(); closeScan();
   const el = document.getElementById('scanOverlay');
   el.innerHTML = `<div class="scan-result">
@@ -887,72 +1093,682 @@ function acknowledgeMovement(vehicleId){
     <div class="scan-actions"><button class="btn" style="padding:16px" onclick="closeScan();returnToPod()">Return tablet to pod</button></div>`;
   el.classList.add('active');
 }
+
 function startShiftFromCleared(vehicleId){
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   const c = DB.checks.find(x=>x.id===v.heldCheckId);
-  c.driverAcknowledgedAt = nowISO();
-  v.status = 'in_service'; saveDB(); closeScan();
-  alert(`Vehicle ${v.reg} is cleared. Have a safe shift.`);
+  const d = DB.drivers.find(x=>x.id===localSession.driverId);
+  if (c) {
+    c.driverAcknowledgedAt = nowISO();
+    c.events.push({type:'DRIVER_STARTED_SHIFT', actor:localSession.driverId, ts:nowISO(), note:'Driver acknowledged release and started shift'});
+  }
+  v.status = 'in_service';
+  v.heldCheckId = null;
+  v.activeSession = {
+    driverId: localSession.driverId,
+    driverName: d ? d.name : localSession.driverId,
+    dutyNumber: c && c.dutyNumber ? c.dutyNumber : '—',
+    signedOnAt: nowISO(),
+    startMileage: c && c.mileage != null ? c.mileage : v.lastMileage,
+    mileageUnit: getMileageUnit(v),
+    enteredHeight: c ? c.enteredHeight : null,
+    heightMismatch: false,
+    checkKind: c ? c.checkKind : 'full_walkaround'
+  };
+  saveDB(); closeScan();
+  alert(`Vehicle ${v.reg} is cleared and signed onto you. Have a safe shift.`);
   renderVehicleSelect(); showScreen('vehicle');
 }
 
 /* ============================================================
-   PHOTO MODAL
+   PHOTO MODAL & REPORT OVERLAY
    ============================================================ */
 function showPhoto(ts, label){
   const el = document.getElementById('photoOverlay');
   el.innerHTML = `<div class="photo-content" onclick="event.stopPropagation()">
     <div class="photo-placeholder">🖼</div>
-    <div class="photo-meta">${label||'Defect photo'} · captured ${fmtTime(ts)}</div>
+    <div class="photo-meta">${esc(label||'Defect photo')} · captured ${fmtTime(ts)}</div>
     <button class="btn ghost small" style="margin-top:14px" onclick="document.getElementById('photoOverlay').classList.remove('active')">Close</button>
   </div>`;
   el.classList.add('active');
 }
 function closePhoto(e){ if(e.target.id==='photoOverlay') e.target.classList.remove('active'); }
+function printReportOverlay(){
+  const frame = document.getElementById('reportFrame');
+  if (frame && frame.contentWindow) frame.contentWindow.print();
+}
+function closeReportOverlay(){
+  document.getElementById('reportOverlay').classList.remove('active');
+}
 
 /* ============================================================
-   CHECK FLOW
+   SHIFT START TELEMETRY (BLOCKING HEIGHT CHECK)
    ============================================================ */
-function startCheck(vehicleId, type='full'){
+function beginShiftStart(vehicleId, mode){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (!v || !localSession) return;
+  activeShiftDraft = {
+    vehicleId: v.id,
+    mode,
+    mileage: '',
+    dutyNumber: '',
+    heightUnit: 'm',
+    heightM: '',
+    heightFt: '',
+    heightIn: '',
+  };
+  renderShiftStart();
+  showScreen('shift-start');
+}
+
+function renderShiftStart(){
+  const d = activeShiftDraft; if (!d) return;
+  const v = DB.vehicles.find(x=>x.id===d.vehicleId);
+  const unit = getMileageUnit(v);
+  const badge = document.getElementById('shiftStartKindBadge');
+  badge.textContent = d.mode === 'hot_handover' ? '⚡ Hot Handover' : '📋 Full Walkaround Check';
+  badge.className = 'badge ' + (d.mode === 'hot_handover' ? 'b-blue' : 'b-green');
+  document.getElementById('shiftStartTitle').textContent = `${v.reg} · Bus ${v.fleet}`;
+  document.getElementById('shiftStartSub').textContent = `${v.type} · ${v.hasTacho ? 'Tachograph fitted (enter km)' : 'No tachograph (enter miles)'}`;
+
+  document.getElementById('shiftStartBody').innerHTML = `
+    <div class="card" style="margin-top:14px">
+      <label class="fl" style="margin-top:0">Start Mileage (${unit})</label>
+      <input type="number" inputmode="decimal" id="ssMileage" value="${esc(d.mileage)}" placeholder="Enter odometer in ${unit}" oninput="activeShiftDraft.mileage=this.value" />
+      ${v.lastMileage != null ? `<div class="muted" style="font-size:12px;margin-top:6px">Last recorded mileage: <b>${Number(v.lastMileage).toLocaleString()} ${unit}</b></div>` : ''}
+
+      <label class="fl">Duty Number</label>
+      <input type="text" id="ssDuty" value="${esc(d.dutyNumber)}" placeholder="e.g. 104A" oninput="activeShiftDraft.dutyNumber=this.value" />
+
+      <div class="row" style="justify-content:space-between;margin-top:16px">
+        <label class="fl" style="margin:0">Vehicle Height (manual verification)</label>
+        <div class="unit-toggle">
+          <button type="button" class="unit-btn ${d.heightUnit==='m'?'active':''}" onclick="setShiftHeightUnit('m')">Metres (m)</button>
+          <button type="button" class="unit-btn ${d.heightUnit==='ft'?'active':''}" onclick="setShiftHeightUnit('ft')">Feet &amp; Inches</button>
+        </div>
+      </div>
+
+      ${d.heightUnit === 'm'
+        ? `<div style="margin-top:8px"><input type="number" step="0.01" inputmode="decimal" id="ssHeightM" value="${esc(d.heightM)}" placeholder="e.g. 4.38" oninput="activeShiftDraft.heightM=this.value;checkShiftHeightBlock()" /></div>`
+        : `<div class="grid-2" style="margin-top:8px">
+             <div><input type="number" inputmode="numeric" id="ssHeightFt" value="${esc(d.heightFt)}" placeholder="Feet (e.g. 14)" oninput="activeShiftDraft.heightFt=this.value;checkShiftHeightBlock()" /></div>
+             <div><input type="number" step="0.5" inputmode="decimal" id="ssHeightIn" value="${esc(d.heightIn)}" placeholder="Inches (e.g. 4)" oninput="activeShiftDraft.heightIn=this.value;checkShiftHeightBlock()" /></div>
+           </div>`}
+      <div class="muted" style="font-size:12px;margin-top:6px">Check the cab height sticker / vehicle plate and enter the exact height.</div>
+
+      <div id="heightBlockBox" class="card danger-card" style="display:none;margin-top:14px;margin-bottom:0;padding:12px 14px">
+        <div style="font-weight:700;color:#fca5a5">⛔ Incorrect vehicle height</div>
+        <div id="heightBlockMsg" class="muted" style="font-size:13px;margin-top:4px;color:#fecaca"></div>
+      </div>
+      <div id="shiftStartErr" class="form-err"></div>
+    </div>
+    <button class="btn" id="shiftStartContinueBtn" style="width:100%;padding:16px;font-size:16px" onclick="proceedFromShiftStart()">
+      ${d.mode === 'hot_handover' ? 'Continue to Hot Handover →' : 'Start 21-Point Walkaround →'}
+    </button>`;
+  checkShiftHeightBlock();
+}
+
+function setShiftHeightUnit(u){
+  if (!activeShiftDraft) return;
+  activeShiftDraft.heightUnit = u;
+  renderShiftStart();
+}
+
+function parseShiftHeight(d){
+  if (d.heightUnit === 'm'){
+    const m = parseFloat(d.heightM);
+    if (isNaN(m) || m < 1.5 || m > 6.0) return null;
+    return { meters: m, display: `${m.toFixed(2)}m`, unit: 'm' };
+  }
+  const ft = parseInt(d.heightFt, 10);
+  const inches = d.heightIn === '' ? 0 : parseFloat(d.heightIn);
+  if (isNaN(ft) || ft < 5 || ft > 20 || isNaN(inches) || inches < 0 || inches >= 12) return null;
+  const meters = (ft * 12 + inches) * 0.0254;
+  return { meters, display: `${ft}ft ${inches}in (${meters.toFixed(2)}m)`, unit: 'ft' };
+}
+
+function checkShiftHeightBlock(){
+  const box = document.getElementById('heightBlockBox');
+  const msg = document.getElementById('heightBlockMsg');
+  const btn = document.getElementById('shiftStartContinueBtn');
+  if (!box || !activeShiftDraft) return null;
+  const v = DB.vehicles.find(x=>x.id===activeShiftDraft.vehicleId);
+  const parsed = parseShiftHeight(activeShiftDraft);
+  if (!parsed) {
+    box.style.display = 'none';
+    if (btn) btn.disabled = false;
+    return null;
+  }
+  const mismatch = Math.abs(parsed.meters - v.heightMeters) > HEIGHT_TOLERANCE_M;
+  if (mismatch){
+    box.style.display = 'block';
+    msg.textContent = `The height entered (${parsed.display}) does not match this vehicle. Check the cab height sticker / vehicle plate and enter the correct height to continue.`;
+    if (btn) btn.disabled = true;
+  } else {
+    box.style.display = 'none';
+    if (btn) btn.disabled = false;
+  }
+  return { parsed, mismatch };
+}
+
+function proceedFromShiftStart(){
+  const d = activeShiftDraft; if (!d) return;
+  const v = DB.vehicles.find(x=>x.id===d.vehicleId);
+  const errEl = document.getElementById('shiftStartErr');
+  errEl.classList.remove('show');
+  const mileageNum = parseFloat(d.mileage);
+  if (isNaN(mileageNum) || mileageNum < 0) {
+    errEl.textContent = `Please enter a valid start mileage in ${getMileageUnit(v)}.`;
+    errEl.classList.add('show');
+    return;
+  }
+  if (!d.dutyNumber.trim()) {
+    errEl.textContent = 'Please enter your duty number.';
+    errEl.classList.add('show');
+    return;
+  }
+  const parsed = parseShiftHeight(d);
+  if (!parsed) {
+    errEl.textContent = d.heightUnit === 'm'
+      ? 'Please enter a valid vehicle height in metres (e.g. 4.38).'
+      : 'Please enter a valid vehicle height in feet (5–20) and inches (0–11).';
+    errEl.classList.add('show');
+    return;
+  }
+  const mismatch = Math.abs(parsed.meters - v.heightMeters) > HEIGHT_TOLERANCE_M;
+  if (mismatch) {
+    checkShiftHeightBlock();
+    errEl.textContent = 'Cannot continue until the correct vehicle height is entered.';
+    errEl.classList.add('show');
+    return;
+  }
+  const telemetry = {
+    mileage: mileageNum,
+    mileageUnit: getMileageUnit(v),
+    dutyNumber: d.dutyNumber.trim(),
+    enteredHeight: parsed.display,
+    enteredHeightMeters: Number(parsed.meters.toFixed(2)),
+    expectedHeightMeters: v.heightMeters,
+    heightMismatch: false,
+  };
+  const mode = d.mode;
+  activeShiftDraft = null;
+  if (mode === 'hot_handover') startHotHandover(v.id, telemetry);
+  else startCheck(v.id, telemetry);
+}
+
+function cancelShiftStart(){
+  activeShiftDraft = null;
+  renderVehicleSelect();
+  showScreen('vehicle');
+}
+
+/* ============================================================
+   HOT HANDOVER FLOW
+   ============================================================ */
+function startHotHandover(vehicleId, telemetry){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  activeHotHandover = {
+    checkId: uid(),
+    driverId: localSession.driverId,
+    vehicleId: v.id,
+    vehicleReg: v.reg,
+    deviceId: localSession.deviceId,
+    startedAt: nowISO(),
+    telemetry,
+    defectFound: null,
+    selectedItems: {},
+  };
+  renderHotHandover();
+  showScreen('hot-handover');
+}
+
+function renderHotHandover(){
+  const hh = activeHotHandover; if (!hh) return;
+  const v = DB.vehicles.find(x=>x.id===hh.vehicleId);
+  document.getElementById('hhVehicle').textContent = `${v.reg} · Bus ${v.fleet} · Hot Handover · Duty ${hh.telemetry.dutyNumber}`;
+  updateTopbar();
+
+  const t = hh.telemetry;
+  let defectPickerHtml = '';
+  if (hh.defectFound === 'yes') {
+    defectPickerHtml = `
+      <div class="card" style="margin-top:16px">
+        <h2>Select defect item(s)</h2>
+        <p class="muted" style="font-size:13px;margin-top:0">Tap every checklist item where you found a defect and describe what is wrong.</p>
+        ${renderMultiDefectPicker(hh.selectedItems, 'hh')}
+        <div id="hhErr" class="form-err"></div>
+        <button class="btn danger" style="width:100%;padding:16px;margin-top:14px" onclick="submitHotHandoverDefects()">Submit Defect(s) &amp; Hold Vehicle</button>
+      </div>`;
+  }
+
+  document.getElementById('hotHandoverBody').innerHTML = `
+    <div class="card">
+      <div class="status-row"><span class="status-label">Start Mileage</span><span><b>${t.mileage.toLocaleString()} ${t.mileageUnit}</b></span></div>
+      <div class="status-row"><span class="status-label">Duty Number</span><span><b>${esc(t.dutyNumber)}</b></span></div>
+      <div class="status-row"><span class="status-label">Verified Height</span><span><b>${esc(t.enteredHeight)}</b> <span class="badge b-green" style="margin-left:6px">Verified</span></span></div>
+    </div>
+    <div class="ci-cat" style="margin-top:16px">Hot Handover Check</div>
+    <div class="ci-prompt">Did you find any defects on this vehicle?</div>
+    <div class="ci-hint">Because a verified sign-off occurred within 30 minutes, only answer if any defects are present.</div>
+    <div class="answers two">
+      <button class="ans pass ${hh.defectFound==='no'?'sel':''}" onclick="hotHandoverNoDefect()"><span class="ico">✓</span>NO — DEFECT FREE</button>
+      <button class="ans defect ${hh.defectFound==='yes'?'sel':''}" onclick="hotHandoverYesDefect()"><span class="ico">!</span>YES — DEFECT FOUND</button>
+    </div>
+    ${defectPickerHtml}`;
+}
+
+function hotHandoverNoDefect(){
+  const hh = activeHotHandover; if (!hh) return;
+  const v = DB.vehicles.find(x=>x.id===hh.vehicleId);
+  const d = DB.drivers.find(x=>x.id===hh.driverId);
+  const submittedAt = nowISO();
+  const t = hh.telemetry;
+
+  const events = [{type:'HOT_HANDOVER', actor:hh.driverId, ts:submittedAt, note:`Defect-free hot handover (Duty ${t.dutyNumber}, ${t.mileage} ${t.mileageUnit})`}];
+
+  const check = {
+    id: hh.checkId,
+    checkKind: 'hot_handover',
+    driverId: hh.driverId,
+    vehicleId: hh.vehicleId,
+    vehicleReg: hh.vehicleReg,
+    deviceId: hh.deviceId,
+    templateVersion: TEMPLATE_VERSION,
+    startedAt: hh.startedAt,
+    submittedAt,
+    durationMins: Math.max(1, Math.round((new Date(submittedAt) - new Date(hh.startedAt))/60000)),
+    dutyNumber: t.dutyNumber,
+    mileage: t.mileage,
+    mileageUnit: t.mileageUnit,
+    enteredHeight: t.enteredHeight,
+    enteredHeightMeters: t.enteredHeightMeters,
+    expectedHeightMeters: t.expectedHeightMeters,
+    heightMismatch: false,
+    result: 'nil_defect',
+    status: 'complete',
+    responses: [],
+    synced: false, syncedAt: null,
+    events,
+  };
+  DB.checks.push(check);
+  v.lastMileage = t.mileage;
+  v.status = 'in_service';
+  v.heldCheckId = null;
+  v.lastSignedOffAt = null;
+  v.activeSession = {
+    driverId: hh.driverId,
+    driverName: d ? d.name : hh.driverId,
+    dutyNumber: t.dutyNumber,
+    signedOnAt: submittedAt,
+    startMileage: t.mileage,
+    mileageUnit: t.mileageUnit,
+    enteredHeight: t.enteredHeight,
+    heightMismatch: false,
+    checkKind: 'hot_handover',
+  };
+  saveDB(); attemptSync(); lastSubmittedId = check.id; activeHotHandover = null; updateTopbar();
+  renderDoneScreen(); showScreen('done');
+}
+
+function hotHandoverYesDefect(){
+  if (!activeHotHandover) return;
+  activeHotHandover.defectFound = 'yes';
+  renderHotHandover();
+}
+
+function submitHotHandoverDefects(){
+  const hh = activeHotHandover; if (!hh) return;
+  const errEl = document.getElementById('hhErr');
+  const validated = validateMultiDefectSelection(hh.selectedItems);
+  if (validated.error) { errEl.textContent = validated.error; errEl.classList.add('show'); return; }
+
+  const v = DB.vehicles.find(x=>x.id===hh.vehicleId);
+  const submittedAt = nowISO();
+  const t = hh.telemetry;
+  const events = [{type:'HOT_HANDOVER', actor:hh.driverId, ts:submittedAt, note:`${validated.items.length} defect(s) found during hot handover`}];
+
+  const check = {
+    id: hh.checkId,
+    checkKind: 'hot_handover',
+    driverId: hh.driverId,
+    vehicleId: hh.vehicleId,
+    vehicleReg: hh.vehicleReg,
+    deviceId: hh.deviceId,
+    templateVersion: TEMPLATE_VERSION,
+    startedAt: hh.startedAt,
+    submittedAt,
+    durationMins: Math.max(1, Math.round((new Date(submittedAt) - new Date(hh.startedAt))/60000)),
+    dutyNumber: t.dutyNumber,
+    mileage: t.mileage,
+    mileageUnit: t.mileageUnit,
+    enteredHeight: t.enteredHeight,
+    enteredHeightMeters: t.enteredHeightMeters,
+    expectedHeightMeters: t.expectedHeightMeters,
+    heightMismatch: false,
+    result: 'defects_found',
+    status: 'pending_engineer',
+    responses: validated.items.map(x=>({itemId:x.itemId, cat:x.cat, outcome:'defect', note:x.note, photos:x.photos})),
+    synced: false, syncedAt: null,
+    releasedBy:null, releasedAt:null, releaseBasis:null,
+    movementAuthorisedBy:null, movementAuthorisedAt:null,
+    movementAcknowledgedBy:null, movementAcknowledgedAt:null, movementProxyFor:null,
+    opsCallLoggedAt:null, driverAcknowledgedAt:null, voidedBy:null, voidedAt:null, voidReason:null,
+    events,
+  };
+  DB.checks.push(check);
+  validated.items.forEach(x=>{
+    DB.defects.push({
+      id:uid(), checkId:check.id, vehicleId:v.id, vehicleReg:v.reg,
+      itemCat:x.cat, description:x.note, photos:x.photos, status:'REPORTED', monitored:false,
+      reportedAt:submittedAt, resolvedAt:null, resolvedBy:null,
+      events:[{type:'REPORTED', actor:hh.driverId, ts:submittedAt, note:'Reported during hot handover'}]
+    });
+  });
+  v.lastMileage = t.mileage;
+  v.status = 'held';
+  v.heldCheckId = check.id;
+  v.activeSession = null;
+  v.lastSignedOffAt = null;
+  saveDB(); attemptSync(); lastSubmittedId = check.id; activeHotHandover = null; updateTopbar();
+  renderStopScreen(); showScreen('stop');
+}
+
+function cancelHotHandover(){ activeHotHandover = null; renderVehicleSelect(); showScreen('vehicle'); }
+
+/* ============================================================
+   END-OF-SHIFT / LEAVE-VEHICLE SIGN-OFF FLOW
+   ============================================================ */
+function startSignoff(vehicleId){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (!v || !v.activeSession) return;
+  activeSignoff = {
+    checkId: uid(),
+    driverId: localSession.driverId,
+    vehicleId: v.id,
+    vehicleReg: v.reg,
+    deviceId: localSession.deviceId,
+    startedAt: nowISO(),
+    startSession: v.activeSession,
+    endMileage: '',
+    fuelPct: '',
+    adbluePct: '',
+    damageChecked: false,
+    noPassengers: false,
+    defectFree: null,
+    selectedItems: {},
+  };
+  renderSignoff();
+  showScreen('signoff');
+}
+
+function renderSignoff(){
+  const s = activeSignoff; if (!s) return;
+  const v = DB.vehicles.find(x=>x.id===s.vehicleId);
+  const unit = getMileageUnit(v);
+  document.getElementById('signoffTitle').textContent = `${v.reg} · Bus ${v.fleet}`;
+  document.getElementById('signoffSub').textContent = `Signed on since ${fmtTime(s.startSession.signedOnAt)} (Duty ${s.startSession.dutyNumber}) · Start mileage: ${s.startSession.startMileage != null ? Number(s.startSession.startMileage).toLocaleString()+' '+unit : '—'}`;
+
+  let defectSection = '';
+  if (s.defectFree === 'no') {
+    defectSection = `
+      <div class="card" style="margin-top:14px">
+        <h2>Select defect item(s)</h2>
+        <p class="muted" style="font-size:13px;margin-top:0">Select all items with defects and describe each before submitting.</p>
+        ${renderMultiDefectPicker(s.selectedItems, 'so')}
+      </div>`;
+  }
+
+  document.getElementById('signoffBody').innerHTML = `
+    <div class="card">
+      <label class="fl" style="margin-top:0">End Mileage (${unit})</label>
+      <input type="number" inputmode="decimal" id="soMileage" value="${esc(s.endMileage)}" placeholder="Enter end mileage in ${unit}" oninput="activeSignoff.endMileage=this.value" />
+
+      <div class="grid-2">
+        <div>
+          <label class="fl">End Fuel (%)</label>
+          <input type="number" min="0" max="100" inputmode="numeric" id="soFuel" value="${esc(s.fuelPct)}" placeholder="0 – 100%" oninput="activeSignoff.fuelPct=this.value" />
+        </div>
+        <div>
+          <label class="fl">${v.hasAdblue ? 'End AdBlue (% — optional)' : 'End AdBlue (% — optional / N/A)'}</label>
+          <input type="number" min="0" max="100" inputmode="numeric" id="soAdblue" value="${esc(s.adbluePct)}" placeholder="${v.hasAdblue ? 'Optional (0 – 100%)' : 'Optional if fitted'}" oninput="activeSignoff.adbluePct=this.value" />
+        </div>
+      </div>
+
+      <label class="check-box-row ${s.damageChecked?'checked':''}">
+        <input type="checkbox" ${s.damageChecked?'checked':''} onchange="activeSignoff.damageChecked=this.checked;renderSignoff()" />
+        <div>
+          <div style="font-weight:600;font-size:14px">Interior &amp; exterior damage check</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">I have checked the vehicle interior and exterior for any new damage.</div>
+        </div>
+      </label>
+
+      <label class="check-box-row ${s.noPassengers?'checked':''}">
+        <input type="checkbox" ${s.noPassengers?'checked':''} onchange="activeSignoff.noPassengers=this.checked;renderSignoff()" />
+        <div>
+          <div style="font-weight:600;font-size:14px">No remaining passengers on board</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">I confirm I have checked the vehicle and no passengers remain on board.</div>
+        </div>
+      </label>
+
+      <label class="fl" style="margin-top:18px">Are you leaving this vehicle defect free?</label>
+      <div class="answers two">
+        <button type="button" class="ans pass ${s.defectFree==='yes'?'sel':''}" onclick="activeSignoff.defectFree='yes';renderSignoff()"><span class="ico">✓</span>YES — DEFECT FREE</button>
+        <button type="button" class="ans defect ${s.defectFree==='no'?'sel':''}" onclick="activeSignoff.defectFree='no';renderSignoff()"><span class="ico">!</span>NO — DEFECT FOUND</button>
+      </div>
+    </div>
+    ${defectSection}
+    <div id="soErr" class="form-err" style="margin-bottom:10px"></div>
+    <button class="btn ${s.defectFree==='no'?'danger':'success'}" style="width:100%;padding:16px;font-size:16px" onclick="submitSignoff()">
+      ${s.defectFree==='no' ? 'Submit Defect(s) &amp; Hold Vehicle' : 'Complete Sign-Off'}
+    </button>`;
+}
+
+function submitSignoff(){
+  const s = activeSignoff; if (!s) return;
+  const v = DB.vehicles.find(x=>x.id===s.vehicleId);
+  const unit = getMileageUnit(v);
+  const errEl = document.getElementById('soErr');
+
+  const endMileage = parseFloat(s.endMileage);
+  if (isNaN(endMileage) || endMileage < 0) {
+    errEl.textContent = `Please enter a valid end mileage in ${unit}.`; errEl.classList.add('show'); return;
+  }
+  if (s.startSession.startMileage != null && endMileage < s.startSession.startMileage) {
+    errEl.textContent = `End mileage (${endMileage} ${unit}) cannot be lower than start mileage (${s.startSession.startMileage} ${unit}).`; errEl.classList.add('show'); return;
+  }
+  const fuelPct = parseFloat(s.fuelPct);
+  if (isNaN(fuelPct) || fuelPct < 0 || fuelPct > 100) {
+    errEl.textContent = 'Please enter an end fuel percentage between 0 and 100.'; errEl.classList.add('show'); return;
+  }
+  let adbluePct = null;
+  if (String(s.adbluePct).trim() !== '') {
+    adbluePct = parseFloat(s.adbluePct);
+    if (isNaN(adbluePct) || adbluePct < 0 || adbluePct > 100) {
+      errEl.textContent = 'AdBlue percentage must be between 0 and 100 (or leave blank).'; errEl.classList.add('show'); return;
+    }
+  }
+  if (!s.damageChecked) {
+    errEl.textContent = 'Please confirm you checked the interior and exterior for damage.'; errEl.classList.add('show'); return;
+  }
+  if (!s.noPassengers) {
+    errEl.textContent = 'Please confirm no passengers remain on board.'; errEl.classList.add('show'); return;
+  }
+  if (!s.defectFree) {
+    errEl.textContent = 'Please confirm whether you are leaving the vehicle defect free.'; errEl.classList.add('show'); return;
+  }
+
+  let defectItems = [];
+  if (s.defectFree === 'no') {
+    const validated = validateMultiDefectSelection(s.selectedItems);
+    if (validated.error) { errEl.textContent = validated.error; errEl.classList.add('show'); return; }
+    defectItems = validated.items;
+  }
+
+  const submittedAt = nowISO();
+  const d = DB.drivers.find(x=>x.id===s.driverId);
+  const check = {
+    id: s.checkId,
+    checkKind: 'sign_off',
+    driverId: s.driverId,
+    vehicleId: v.id,
+    vehicleReg: v.reg,
+    deviceId: s.deviceId,
+    templateVersion: TEMPLATE_VERSION,
+    startedAt: s.startedAt,
+    submittedAt,
+    durationMins: Math.max(1, Math.round((new Date(submittedAt) - new Date(s.startedAt))/60000)),
+    dutyNumber: s.startSession.dutyNumber,
+    mileage: endMileage,
+    startMileage: s.startSession.startMileage,
+    mileageUnit: unit,
+    fuelPct,
+    adbluePct,
+    damageChecked: true,
+    noPassengersConfirmed: true,
+    result: defectItems.length ? 'defects_found' : 'nil_defect',
+    status: defectItems.length ? 'pending_engineer' : 'complete',
+    responses: defectItems.map(x=>({itemId:x.itemId, cat:x.cat, outcome:'defect', note:x.note, photos:x.photos})),
+    synced: false, syncedAt: null,
+    releasedBy:null, releasedAt:null, releaseBasis:null,
+    movementAuthorisedBy:null, movementAuthorisedAt:null,
+    movementAcknowledgedBy:null, movementAcknowledgedAt:null, movementProxyFor:null,
+    opsCallLoggedAt:null, driverAcknowledgedAt:null, voidedBy:null, voidedAt:null, voidReason:null,
+    events: [{
+      type:'SHIFT_SIGNED_OFF',
+      actor:s.driverId,
+      ts:submittedAt,
+      note: defectItems.length
+        ? `Signed off with ${defectItems.length} defect(s) · End ${endMileage} ${unit} · Fuel ${fuelPct}%`
+        : `Defect-free sign-off · End ${endMileage} ${unit} · Fuel ${fuelPct}%` + (adbluePct!=null?` · AdBlue ${adbluePct}%`:'')
+    }],
+  };
+  DB.checks.push(check);
+  v.lastMileage = endMileage;
+  v.activeSession = null;
+
+  if (defectItems.length) {
+    defectItems.forEach(x=>{
+      DB.defects.push({
+        id:uid(), checkId:check.id, vehicleId:v.id, vehicleReg:v.reg,
+        itemCat:x.cat, description:x.note, photos:x.photos, status:'REPORTED', monitored:false,
+        reportedAt:submittedAt, resolvedAt:null, resolvedBy:null,
+        events:[{type:'REPORTED', actor:s.driverId, ts:submittedAt, note:'Reported at vehicle sign-off'}]
+      });
+    });
+    v.status = 'held';
+    v.heldCheckId = check.id;
+    v.lastSignedOffAt = null;
+    v.lastSignedOffBy = null;
+    saveDB(); attemptSync(); lastSubmittedId = check.id; activeSignoff = null; updateTopbar();
+    renderStopScreen(); showScreen('stop');
+  } else {
+    v.status = 'in_service';
+    v.heldCheckId = null;
+    v.lastSignedOffAt = submittedAt;
+    v.lastSignedOffBy = d ? d.name : s.driverId;
+    saveDB(); attemptSync(); lastSubmittedId = check.id; activeSignoff = null; updateTopbar();
+    renderDoneScreen(); showScreen('done');
+  }
+}
+
+function cancelSignoff(){ activeSignoff = null; renderVehicleSelect(); showScreen('vehicle'); }
+
+/* ============================================================
+   SHARED MULTI-ITEM CHECKLIST DEFECT PICKER
+   ============================================================ */
+function renderMultiDefectPicker(selectedMap, scope){
+  return WALKAROUND_ITEMS.map((x, idx) => {
+    const itemId = 'itm_' + idx;
+    const sel = selectedMap[itemId];
+    return `<div class="picker-item ${sel?'selected':''}">
+      <div class="picker-head" onclick="togglePickerItem('${scope}','${itemId}')">
+        <input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();togglePickerItem('${scope}','${itemId}')" />
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">${esc(x[0])} ${x[2]?'<span class="badge b-amber" style="margin-left:4px">Safety</span>':''}</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">${esc(x[1])}</div>
+        </div>
+      </div>
+      ${sel ? `<div class="picker-body">
+        <label class="fl" style="margin-top:10px">Defect description</label>
+        <textarea placeholder="Describe what you found…" oninput="updatePickerNote('${scope}','${itemId}',this.value)">${esc(sel.note)}</textarea>
+        <div class="minirow">
+          <button type="button" class="btn ghost small" onclick="addPickerPhoto('${scope}','${itemId}')">📷 Add photo</button>
+          <button type="button" class="btn ghost small" onclick="addPickerVoice('${scope}','${itemId}')">🎤 Voice note</button>
+        </div>
+        ${sel.photos.length ? `<div class="thumbs">${sel.photos.map(p=>`<div class="thumb" onclick="showPhoto('${p.ts}','${esc(x[0])}')">🖼</div>`).join('')}</div>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function getPickerTarget(scope){
+  if (scope === 'hh' && activeHotHandover) return { map: activeHotHandover.selectedItems, rerender: renderHotHandover };
+  if (scope === 'so' && activeSignoff) return { map: activeSignoff.selectedItems, rerender: renderSignoff };
+  return null;
+}
+function togglePickerItem(scope, itemId){
+  const t = getPickerTarget(scope); if (!t) return;
+  if (t.map[itemId]) delete t.map[itemId];
+  else t.map[itemId] = { note:'', photos:[] };
+  t.rerender();
+}
+function updatePickerNote(scope, itemId, val){
+  const t = getPickerTarget(scope); if (!t || !t.map[itemId]) return;
+  t.map[itemId].note = val;
+}
+function addPickerPhoto(scope, itemId){
+  const t = getPickerTarget(scope); if (!t || !t.map[itemId]) return;
+  if (t.map[itemId].photos.length >= 3) return;
+  t.map[itemId].photos.push({ts:nowISO()});
+  t.rerender();
+}
+function addPickerVoice(scope, itemId){
+  const t = getPickerTarget(scope); if (!t || !t.map[itemId]) return;
+  t.map[itemId].note += (t.map[itemId].note ? ' ' : '') + '[voice note 0:12]';
+  t.rerender();
+}
+function validateMultiDefectSelection(selectedMap){
+  const keys = Object.keys(selectedMap);
+  if (!keys.length) return { error: 'Please select at least one defect item from the checklist.' };
+  const items = [];
+  for (const itemId of keys) {
+    const idx = parseInt(itemId.replace('itm_',''), 10);
+    const meta = WALKAROUND_ITEMS[idx];
+    const entry = selectedMap[itemId];
+    if (!entry.note || !entry.note.trim()) {
+      return { error: `Please enter a description for "${meta[0]}".` };
+    }
+    items.push({ itemId, cat: meta[0], note: entry.note.trim(), photos: entry.photos || [] });
+  }
+  return { items };
+}
+
+/* ============================================================
+   FULL WALKAROUND CHECK FLOW (NO MONITORED BANNER FOR DRIVERS)
+   ============================================================ */
+function startCheck(vehicleId, telemetry){
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   const items = TEMPLATES[v.type];
-  
-  // If we came from Shift Start, activeCheck has the mileage/duty data.
-  // If we came from a direct scan (e.g. Engineer override), we need to create it.
-  const existingData = (activeCheck && activeCheck.vehicleId === vehicleId) ? activeCheck : {};
-  
   activeCheck = {
-    checkId: uid(), driverId: DB.session.driverId,
-    vehicleId, vehicleReg: v.reg, deviceId: DB.session.deviceId,
-    templateVersion: TEMPLATE_VERSION, startedAt: nowISO(),
-    type: type,
-    dutyNumber: existingData.dutyNumber || '',
-    startMileage: existingData.startMileage || '',
-    mileageUnit: existingData.mileageUnit || 'mi',
-    height: existingData.height || '',
-    heightUnit: existingData.heightUnit || 'm',
-    items, idx: 0, responses: {}, editingFromSummary: false,
+    checkId: uid(), driverId: localSession.driverId, vehicleId, vehicleReg: v.reg, deviceId: localSession.deviceId,
+    templateVersion: TEMPLATE_VERSION, startedAt: nowISO(), items, idx: 0, responses: {}, editingFromSummary: false,
+    telemetry: telemetry || { mileage: v.lastMileage || 0, mileageUnit: getMileageUnit(v), dutyNumber: '—', enteredHeight: formatHeightDisplay(v.heightMeters), heightMismatch: false },
   };
-  document.getElementById('checkVehicle').textContent = `${v.reg} · Bus ${v.fleet} · ${v.type}`;
-  renderCheckItem();
-  showScreen('check');
+  document.getElementById('checkVehicle').textContent = `${v.reg} · Bus ${v.fleet} · Duty ${activeCheck.telemetry.dutyNumber}`;
+  renderCheckItem(); showScreen('check');
 }
+
 function renderCheckItem(){
   const c = activeCheck;
   if(c.idx >= c.items.length){ renderSummary(); return; }
   const it = c.items[c.idx];
   document.getElementById('progressFill').style.width = Math.round((c.idx/c.items.length)*100) + '%';
   const existing = c.responses[it.id];
-  const openMonitored = DB.defects.filter(d => d.vehicleId === c.vehicleId && d.status === 'RESOLVED_MONITORED');
-  const banner = openMonitored.length ? `<div class="card" style="border-color:#7c5a0a;background:#2a1f0a;padding:11px 14px;margin-bottom:16px">
-      <span class="badge b-amber">Monitored</span>
-      <span style="font-size:13px;margin-left:8px">${openMonitored[0].itemCat} — ${openMonitored[0].description.slice(0,60)}</span>
-    </div>` : '';
   document.getElementById('checkBody').innerHTML = `
-    ${banner}
     <div class="muted" style="font-size:13px">Item ${c.idx+1} of ${c.items.length}${c.editingFromSummary?' · editing':''}</div>
-    <div class="ci-cat" style="margin-top:14px">${it.cat}</div>
-    <div class="ci-prompt">${it.prompt}</div>
+    <div class="ci-cat" style="margin-top:14px">${esc(it.cat)}</div>
+    <div class="ci-prompt">${esc(it.prompt)}</div>
     <div class="ci-hint">${it.safetyItem?'⚠ Safety-critical item':'Routine item'}</div>
     <div class="answers">
       <button class="ans pass ${existing&&existing.outcome==='pass'?'sel':''}" onclick="answer('pass')"><span class="ico">✓</span>PASS</button>
@@ -977,13 +1793,13 @@ function renderDefectForm(it, existing){
   document.getElementById('defectForm').innerHTML = `
     <div class="defect-panel">
       <label class="fl">Description of defect</label>
-      <textarea id="defectNote" placeholder="Describe what you found…">${existing&&existing.note?existing.note:''}</textarea>
+      <textarea id="defectNote" placeholder="Describe what you found…">${existing&&existing.note?esc(existing.note):''}</textarea>
       <div class="minirow">
         <button class="btn ghost small" onclick="addPhoto()">📷 Add photo</button>
         <button class="btn ghost small" onclick="voiceNote()">🎤 Voice note</button>
       </div>
       <div class="thumbs" id="thumbs">${existing&&existing.photos?existing.photos.map(p=>`<div class="thumb" onclick="showPhoto('${p.ts}','Defect photo')">🖼</div>`).join(''):''}</div>
-      <button class="btn" style="width:100%;margin-top:18px;padding:15px" onclick="saveDefect()">Save defect & continue</button>
+      <button class="btn" style="width:100%;margin-top:18px;padding:15px" onclick="saveDefect()">Save defect &amp; continue</button>
     </div>`;
   activeCheck._tmp = {photos:(existing&&existing.photos)?existing.photos.slice():[]};
 }
@@ -1011,16 +1827,17 @@ function cancelCheck(){
 }
 
 /* ============================================================
-   SUMMARY + SUBMIT
+   SUMMARY + SUBMIT (FULL CHECK)
    ============================================================ */
 function renderSummary(){
   const c = activeCheck;
   const resps = c.items.map(it=>c.responses[it.id]).filter(Boolean);
   const defects = resps.filter(r=>r.outcome==='defect');
-  document.getElementById('summarySub').textContent = `${c.vehicleReg} · ${resps.length} items · ${defects.length} defect${defects.length===1?'':'s'}`;
+  const t = c.telemetry;
+  document.getElementById('summarySub').textContent = `${c.vehicleReg} · Duty ${t.dutyNumber} · ${t.mileage.toLocaleString()} ${t.mileageUnit} · ${resps.length} items · ${defects.length} defect${defects.length===1?'':'s'}`;
   document.getElementById('summaryList').innerHTML = resps.map(r=>{
     const badge = r.outcome==='pass' ? '<span class="badge b-green">Pass</span>' : r.outcome==='na' ? '<span class="badge b-grey">N/A</span>' : '<span class="badge b-red">Defect</span>';
-    return `<div class="srow" onclick="editItemFromSummary('${r.itemId}')"><div class="nm">${r.cat}</div>${badge}<span class="edit-ico">✎</span></div>`;
+    return `<div class="srow" onclick="editItemFromSummary('${r.itemId}')"><div class="nm">${esc(r.cat)}</div>${badge}<span class="edit-ico">✎</span></div>`;
   }).join('');
   showScreen('summary');
 }
@@ -1029,10 +1846,22 @@ function submitCheck(){
   const resps = c.items.map(it=>c.responses[it.id]).filter(Boolean);
   const defects = resps.filter(r=>r.outcome==='defect');
   const submittedAt = nowISO();
+  const t = c.telemetry;
+  const events = [{type:'SUBMITTED', actor:c.driverId, ts:submittedAt, note:defects.length?`${defects.length} defect(s) · Duty ${t.dutyNumber}`:`Nil defect · Duty ${t.dutyNumber} · ${t.mileage} ${t.mileageUnit}`}];
+
   const check = {
-    id:c.checkId, driverId:c.driverId, vehicleId:c.vehicleId, vehicleReg:c.vehicleReg, deviceId:c.deviceId,
+    id:c.checkId,
+    checkKind: 'full_walkaround',
+    driverId:c.driverId, vehicleId:c.vehicleId, vehicleReg:c.vehicleReg, deviceId:c.deviceId,
     templateVersion:c.templateVersion, startedAt:c.startedAt, submittedAt,
     durationMins: Math.max(1, Math.round((new Date(submittedAt)-new Date(c.startedAt))/60000)),
+    dutyNumber: t.dutyNumber,
+    mileage: t.mileage,
+    mileageUnit: t.mileageUnit,
+    enteredHeight: t.enteredHeight,
+    enteredHeightMeters: t.enteredHeightMeters,
+    expectedHeightMeters: t.expectedHeightMeters,
+    heightMismatch: false,
     result: defects.length ? 'defects_found' : 'nil_defect',
     status: defects.length ? 'pending_engineer' : 'complete',
     responses: resps, synced: false, syncedAt: null,
@@ -1040,30 +1869,37 @@ function submitCheck(){
     movementAuthorisedBy:null, movementAuthorisedAt:null,
     movementAcknowledgedBy:null, movementAcknowledgedAt:null, movementProxyFor:null,
     opsCallLoggedAt:null, driverAcknowledgedAt:null, voidedBy:null, voidedAt:null, voidReason:null,
-    events:[{type:'SUBMITTED', actor:c.driverId, ts:submittedAt, note:defects.length?`${defects.length} defect(s)`:'Nil defect'}],
+    events,
   };
-  check.type = c.type || 'full';
-check.dutyNumber = c.dutyNumber;
-check.startMileage = c.startMileage;
-check.mileageUnit = c.mileageUnit;
-check.height = c.height;
-check.heightUnit = c.heightUnit;
-
-DB.checks.push(check);
   DB.checks.push(check);
   const v = DB.vehicles.find(x=>x.id===c.vehicleId);
+  const d = DB.drivers.find(x=>x.id===c.driverId);
+  v.lastMileage = t.mileage;
   defects.forEach(r=>{
     DB.defects.push({id:uid(), checkId:c.checkId, vehicleId:c.vehicleId, vehicleReg:c.vehicleReg,
       itemCat:r.cat, description:r.note, photos:r.photos, status:'REPORTED', monitored:false,
       reportedAt:submittedAt, resolvedAt:null, resolvedBy:null,
       events:[{type:'REPORTED', actor:c.driverId, ts:submittedAt, note:'Driver reported defect'}]});
   });
-  if (defects.length){ v.status='held'; v.heldCheckId=check.id; } else { v.status='in_service'; v.heldCheckId=null; }
-    v.signedOnBy = DB.session.driverId;
-  v.signedOnAt = nowISO();
+  if (defects.length){
+    v.status='held'; v.heldCheckId=check.id; v.activeSession=null; v.lastSignedOffAt=null;
+  } else {
+    v.status='in_service'; v.heldCheckId=null; v.lastSignedOffAt=null;
+    v.activeSession = {
+      driverId: c.driverId,
+      driverName: d ? d.name : c.driverId,
+      dutyNumber: t.dutyNumber,
+      signedOnAt: submittedAt,
+      startMileage: t.mileage,
+      mileageUnit: t.mileageUnit,
+      enteredHeight: t.enteredHeight,
+      heightMismatch: false,
+      checkKind: 'full_walkaround',
+    };
+  }
   saveDB(); attemptSync(); lastSubmittedId = check.id; activeCheck = null; updateTopbar();
   if (defects.length){ renderStopScreen(); showScreen('stop'); }
-  else { renderDoneNil(); showScreen('done'); }
+  else { renderDoneScreen(); showScreen('done'); }
 }
 
 /* ============================================================
@@ -1079,24 +1915,24 @@ function renderStopScreen(){
   document.getElementById('stopBody').innerHTML = `
     <div class="stop-icon">🛑</div>
     <h1 class="stop-title">STOP — do not take this vehicle into service</h1>
-    <p class="stop-sub">${v.reg} · Bus ${v.fleet}. ${defects.length} defect${defects.length>1?'s':''} recorded. The vehicle cannot be released until an engineer clears the defect${defects.length>1?'s':''}.</p>
+    <p class="stop-sub">${esc(v.reg)} · Bus ${esc(v.fleet)}. ${defects.length} defect${defects.length>1?'s':''} recorded. The vehicle cannot be released until an engineer clears the defect${defects.length>1?'s':''}.</p>
     ${hasUpdate ? `<div class="stop-card" style="border-color:#22c55e">
         <div class="badge ${updateBadge}">Engineer has responded</div>
-        <div style="font-weight:600;margin-top:10px;font-size:15px">${updateText}</div>
+        <div style="font-weight:600;margin-top:10px;font-size:15px">${esc(updateText)}</div>
         <div class="muted" style="font-size:13px;margin-top:6px">Tap below to see what to do next.</div>
       </div>`:''}
     <div class="stop-card">
       <div style="font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:10px">Defects on this vehicle</div>
       ${defects.map(d=>`<div style="padding:8px 0;border-top:1px solid var(--line)">
-        <div style="font-weight:600">${d.itemCat}</div>
-        <div class="muted" style="font-size:13px;margin-top:3px">${d.description}</div>
-        ${d.photos.length?`<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${d.itemCat}')">🖼</div>`).join('')}</div>`:''}
+        <div style="font-weight:600">${esc(d.itemCat)}</div>
+        <div class="muted" style="font-size:13px;margin-top:3px">${esc(d.description)}</div>
+        ${d.photos.length?`<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${esc(d.itemCat)}')">🖼</div>`).join('')}</div>`:''}
       </div>`).join('')}
     </div>
     <div class="ops-call">
       <div style="font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)">Phone Operations now</div>
       <div class="ops-number">${OPS_PHONE}</div>
-      <a class="btn danger" style="display:block;text-align:center;text-decoration:none;padding:14px" href="tel:${OPS_PHONE_TEL}">📞 Call Operations</a>
+      <a class="btn danger" style="display:block;text-align:center;text-decoration:none;padding:14px" href="tel:${OPS_PHONE_TEL}" onclick="logOpsCall('${check.id}')">📞 Call Operations</a>
       <button class="btn ghost" style="width:100%;margin-top:10px;padding:12px" onclick="logOpsSpoken('${check.id}')">✓ I've spoken to Operations</button>
       ${check.opsCallLoggedAt?`<div class="muted" style="font-size:12px;margin-top:10px;text-align:center">Call logged at ${fmtTime(check.opsCallLoggedAt)}</div>`:''}
     </div>
@@ -1107,20 +1943,20 @@ function renderStopScreen(){
 }
 function logOpsCall(checkId){
   const c = DB.checks.find(x=>x.id===checkId);
-  if (!c.opsCallLoggedAt){ c.opsCallLoggedAt = nowISO(); c.events.push({type:'OPS_CALLED', actor:c.driverId, ts:nowISO(), note:'Driver called Operations'}); saveDB(); }
-  setTimeout(()=>{ const b=document.getElementById('opsSpokenBtn'); if(b) b.style.display='block'; }, 800);
+  if (c && !c.opsCallLoggedAt){ c.opsCallLoggedAt = nowISO(); c.events.push({type:'OPS_CALLED', actor:c.driverId, ts:nowISO(), note:'Driver called Operations'}); saveDB(); }
 }
 function logOpsSpoken(checkId){
   const c = DB.checks.find(x=>x.id===checkId);
-  if (!c.opsCallLoggedAt) c.opsCallLoggedAt = nowISO(); // Log the time if they didn't click the phone link
+  if (!c) return;
+  if (!c.opsCallLoggedAt) c.opsCallLoggedAt = nowISO();
   c.events.push({type:'OPS_SPOKEN', actor:c.driverId, ts:nowISO(), note:'Driver confirmed they spoke to Operations'});
-  saveDB(); 
+  saveDB();
   renderStopScreen();
 }
 function driverScanAnother(checkId){
   const c = DB.checks.find(x=>x.id===checkId);
-  c.events.push({type:'DRIVER_DEPARTED', actor:c.driverId, ts:nowISO(), note:'Driver elected to find another vehicle'});
-  saveDB(); renderVehicleSelect(); showScreen('vehicle');
+  if (c) { c.events.push({type:'DRIVER_DEPARTED', actor:c.driverId, ts:nowISO(), note:'Driver elected to find another vehicle'}); saveDB(); }
+  renderVehicleSelect(); showScreen('vehicle');
 }
 function startWaiting(checkId){ waitingCheckId=checkId; renderWaiting(); showScreen('waiting'); }
 
@@ -1133,22 +1969,27 @@ function renderWaiting(){
   const defects = DB.defects.filter(d=>d.checkId===check.id);
   let body = '';
   if (check.status === 'complete'){
+    const isSignOffRelease = check.checkKind === 'sign_off';
     body = `<div class="waiting-icon" style="animation:none">✅</div>
       <h1 class="waiting-title" style="color:#6ee7a0">CLEARED — vehicle released</h1>
-      <p class="waiting-sub">${check.releaseBasis} by ${check.releasedBy} at ${fmt(check.releasedAt)}</p>
+      <p class="waiting-sub">${esc(check.releaseBasis)} by ${esc(check.releasedBy)} at ${fmt(check.releasedAt)}</p>
       <div class="status-card">
-        <div class="status-row"><span class="status-label">Vehicle</span><span>${v.reg} · Bus ${v.fleet}</span></div>
-        <div class="status-row"><span class="status-label">Previous check</span><span>${check.driverId} at ${fmtTime(check.submittedAt)}</span></div>
-        <div class="status-row"><span class="status-label">Released</span><span>${check.releasedBy} at ${fmtTime(check.releasedAt)}</span></div>
+        <div class="status-row"><span class="status-label">Vehicle</span><span>${esc(v.reg)} · Bus ${esc(v.fleet)}</span></div>
+        <div class="status-row"><span class="status-label">Previous check</span><span>${esc(check.driverId)} at ${fmtTime(check.submittedAt)}</span></div>
+        <div class="status-row"><span class="status-label">Released</span><span>${esc(check.releasedBy)} at ${fmtTime(check.releasedAt)}</span></div>
       </div>
-      <div class="stop-actions"><button class="btn success" style="padding:16px" onclick="acknowledgeStartShift()">Confirm — start shift</button></div>`;
+      <div class="stop-actions">
+        ${isSignOffRelease
+          ? `<button class="btn success" style="padding:16px" onclick="acknowledgeSignoffCleared()">Vehicle cleared &amp; returned to service</button>`
+          : `<button class="btn success" style="padding:16px" onclick="acknowledgeStartShift()">Confirm — start shift</button>`}
+      </div>`;
   } else if (check.status === 'void'){
     body = `<div class="waiting-icon" style="animation:none">⛔</div>
       <h1 class="waiting-title" style="color:#fca5a5">VOR — workshop required</h1>
       <p class="waiting-sub">The engineer has sent this vehicle to the workshop. A fresh check will be required after repair.</p>
       <div class="status-card">
-        <div class="status-row"><span class="status-label">Vehicle</span><span>${v.reg} · Bus ${v.fleet}</span></div>
-        <div class="status-row"><span class="status-label">Reason</span><span>${check.voidReason||'Sent to workshop'}</span></div>
+        <div class="status-row"><span class="status-label">Vehicle</span><span>${esc(v.reg)} · Bus ${esc(v.fleet)}</span></div>
+        <div class="status-row"><span class="status-label">Reason</span><span>${esc(check.voidReason||'Sent to workshop')}</span></div>
         <div class="status-row"><span class="status-label">Voided</span><span>${fmt(check.voidedAt)}</span></div>
       </div>
       <div class="stop-actions">
@@ -1160,7 +2001,7 @@ function renderWaiting(){
       <h1 class="waiting-title">AUTHORISED — drive to VMU</h1>
       <p class="waiting-sub">The engineer has authorised you to move this vehicle to the Vehicle Maintenance Unit.</p>
       <div class="status-card">
-        <div class="status-row"><span class="status-label">Vehicle</span><span>${v.reg} · Bus ${v.fleet}</span></div>
+        <div class="status-row"><span class="status-label">Vehicle</span><span>${esc(v.reg)} · Bus ${esc(v.fleet)}</span></div>
         <div class="status-row"><span class="status-label">Authorised</span><span>${fmt(check.movementAuthorisedAt)}</span></div>
         <div class="status-row"><span class="status-label">Movement</span><span>${check.movementAcknowledgedAt?'Acknowledged '+fmtTime(check.movementAcknowledgedAt):'Not yet acknowledged'}</span></div>
       </div>
@@ -1175,7 +2016,7 @@ function renderWaiting(){
       <h1 class="waiting-title" style="color:#fbbf24">ENGINEERS ON THEIR WAY</h1>
       <p class="waiting-sub">Engineers are heading to the yard. Wait with the vehicle. Do not move it.</p>
       <div class="status-card">
-        <div class="status-row"><span class="status-label">Vehicle</span><span>${v.reg} · Bus ${v.fleet}</span></div>
+        <div class="status-row"><span class="status-label">Vehicle</span><span>${esc(v.reg)} · Bus ${esc(v.fleet)}</span></div>
         <div class="status-row"><span class="status-label">Status</span><span>Engineers attending</span></div>
       </div>
       <div class="stop-actions">
@@ -1185,10 +2026,10 @@ function renderWaiting(){
   } else {
     body = `<div class="waiting-icon">⏳</div>
       <h1 class="waiting-title">AWAITING ENGINEER RELEASE</h1>
-      <p class="waiting-sub">${v.reg} · Bus ${v.fleet}. ${defects.length} defect${defects.length>1?'s':''} pending. The vehicle cannot be released until an engineer clears ${defects.length>1?'them':'it'}.</p>
+      <p class="waiting-sub">${esc(v.reg)} · Bus ${esc(v.fleet)}. ${defects.length} defect${defects.length>1?'s':''} pending. The vehicle cannot be released until an engineer clears ${defects.length>1?'them':'it'}.</p>
       <div class="status-card">
-        <div class="status-row"><span class="status-label">Vehicle</span><span>${v.reg} · Bus ${v.fleet}</span></div>
-        ${defects.map(d=>`<div class="status-row"><span class="status-label">Defect</span><span>${d.itemCat}</span></div>`).join('')}
+        <div class="status-row"><span class="status-label">Vehicle</span><span>${esc(v.reg)} · Bus ${esc(v.fleet)}</span></div>
+        ${defects.map(d=>`<div class="status-row"><span class="status-label">Defect</span><span>${esc(d.itemCat)}</span></div>`).join('')}
         <div class="status-row"><span class="status-label">Reported</span><span>${fmtTime(check.submittedAt)}</span></div>
         <div class="status-row"><span class="status-label">Operations call</span><span>${check.opsCallLoggedAt?fmtTime(check.opsCallLoggedAt):'Not logged'}</span></div>
       </div>
@@ -1203,28 +2044,65 @@ function acknowledgeMovementWaiting(vehicleId){ acknowledgeMovement(vehicleId); 
 function acknowledgeStartShift(){
   const c = DB.checks.find(x=>x.id===waitingCheckId);
   const v = DB.vehicles.find(x=>x.id===c.vehicleId);
+  const d = DB.drivers.find(x=>x.id===c.driverId);
   c.driverAcknowledgedAt = nowISO();
   c.events.push({type:'DRIVER_STARTED_SHIFT', actor:c.driverId, ts:nowISO(), note:'Driver acknowledged release and started shift'});
-  v.status = 'in_service'; waitingCheckId = null; saveDB();
-  alert(`Vehicle ${v.reg} cleared. Have a safe shift.`);
+  v.status = 'in_service';
+  v.heldCheckId = null;
+  v.activeSession = {
+    driverId: c.driverId,
+    driverName: d ? d.name : c.driverId,
+    dutyNumber: c.dutyNumber || '—',
+    signedOnAt: nowISO(),
+    startMileage: c.mileage != null ? c.mileage : v.lastMileage,
+    mileageUnit: getMileageUnit(v),
+    enteredHeight: c.enteredHeight || null,
+    heightMismatch: false,
+    checkKind: c.checkKind || 'full_walkaround'
+  };
+  waitingCheckId = null; saveDB();
+  alert(`Vehicle ${v.reg} cleared and signed onto you. Have a safe shift.`);
   renderVehicleSelect(); showScreen('vehicle');
+}
+function acknowledgeSignoffCleared(){
+  const c = DB.checks.find(x=>x.id===waitingCheckId);
+  const v = DB.vehicles.find(x=>x.id===c.vehicleId);
+  c.driverAcknowledgedAt = nowISO();
+  v.status = 'in_service';
+  v.heldCheckId = null;
+  v.activeSession = null;
+  waitingCheckId = null; saveDB();
+  renderPod();
 }
 
 /* ============================================================
-   DONE (nil defect)
+   DONE SCREEN
    ============================================================ */
-function renderDoneNil(){
-  const check = DB.checks.find(c=>c.id===lastSubmittedId);
-  document.getElementById('doneIcon').textContent = '✅';
-  document.getElementById('doneTitle').textContent = 'Check complete';
-  document.getElementById('doneSub').textContent = 'Nil defect. Have a safe shift.';
+function renderDoneScreen(){
+  const check = DB.checks.find(c=>c.id===lastSubmittedId); if (!check) return;
+  const isSignoff = check.checkKind === 'sign_off';
+  const isHot = check.checkKind === 'hot_handover';
+
+  document.getElementById('doneIcon').textContent = isSignoff ? '🔒' : isHot ? '⚡' : '✅';
+  document.getElementById('doneTitle').textContent = isSignoff ? 'Vehicle signed off' : isHot ? 'Hot Handover complete' : 'Check complete';
+  document.getElementById('doneSub').textContent = isSignoff
+    ? `${check.vehicleReg} is now available. The 30-minute Hot Handover window is active.`
+    : `Nil defect — signed onto ${check.vehicleReg} (Duty ${check.dutyNumber || '—'}). Remember to scan & sign off before leaving the vehicle.`;
+
+  const extraRows = isSignoff
+    ? `<div class="srow"><div class="nm">End Mileage</div><span>${check.mileage.toLocaleString()} ${check.mileageUnit}</span></div>
+       <div class="srow"><div class="nm">Fuel / AdBlue</div><span>${check.fuelPct}%${check.adbluePct!=null?` / ${check.adbluePct}% AdBlue`:''}</span></div>
+       <div class="srow"><div class="nm">Hot Handover Window</div><span class="badge b-blue">30 mins active</span></div>`
+    : `<div class="srow"><div class="nm">Start Mileage</div><span>${check.mileage!=null?check.mileage.toLocaleString()+' '+check.mileageUnit:'—'}</span></div>
+       <div class="srow"><div class="nm">Duty / Verified Height</div><span>Duty ${esc(check.dutyNumber||'—')} · ${esc(check.enteredHeight||'—')}</span></div>`;
+
   document.getElementById('doneSync').innerHTML = `
-    <div class="srow"><div class="nm">Check ID</div><span class="mono">${check.id.slice(0,8)}</span></div>
-    <div class="srow"><div class="nm">Completed in</div><span>${check.durationMins}m</span></div>
+    <div class="srow"><div class="nm">Record ID</div><span class="mono">${check.id.slice(0,8)}</span></div>
+    ${extraRows}
     <div class="srow"><div class="nm">Recorded</div><span>${fmt(check.submittedAt)}</span></div>
     <div class="srow"><div class="nm">Sync</div>${check.synced?'<span class="badge b-green">Synced</span>':'<span class="badge b-amber">Queued</span>'}</div>`;
 }
-function returnToPod(){ activeCheck=null; waitingCheckId=null; renderPod(); }
+function returnToPod(){ activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null; waitingCheckId=null; renderPod(); }
 
 /* ============================================================
    SYNC
@@ -1239,6 +2117,7 @@ function attemptSync(){
 function toggleNet(){
   online = !online; if(online) attemptSync(); updateTopbar();
   if (document.getElementById('screen-check').classList.contains('active')) renderCheckItem();
+  if (document.getElementById('screen-hot-handover').classList.contains('active')) renderHotHandover();
 }
 function showQueue(){
   const n = DB.checks.filter(c=>!c.synced).length;
@@ -1248,45 +2127,64 @@ function showQueue(){
 /* ============================================================
    MANAGER
    ============================================================ */
-function openManager(){ mgrTab='vehicles'; mgrFilter='all'; renderManager(); showScreen('manager'); }
+function openManager(){ mgrTab='vehicles'; mgrFilter='all'; mgrDefectFilter='all'; renderManager(); showScreen('manager'); }
 function backToPod(){ renderPod(); }
-function setMgrTab(t){ mgrTab=t; renderManager(); }
+function setMgrTab(t){
+  mgrTab = t;
+  if (t === 'vehicles') mgrFilter = 'all';
+  if (t === 'defects') mgrDefectFilter = 'all';
+  renderManager();
+}
 function setMgrFilter(f){ mgrFilter=f; renderManager(); }
+function setMgrDefectFilter(f){ mgrDefectFilter=f; renderManager(); }
+function jumpMgrVehicles(f){ mgrTab='vehicles'; mgrFilter=f; renderManager(); }
+function jumpMgrDefects(f){ mgrTab='defects'; mgrDefectFilter=f; renderManager(); }
 
 function renderManager(){
   document.querySelectorAll('#screen-manager .tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===mgrTab));
   renderMgrKpis();
   const body = document.getElementById('managerBody');
   if(mgrTab==='vehicles') body.innerHTML = mgrVehicles();
+  else if(mgrTab==='released_today') body.innerHTML = mgrReleasedToday();
   else if(mgrTab==='defects') body.innerHTML = mgrDefects();
   else if(mgrTab==='timeline') body.innerHTML = mgrTimeline();
   else if(mgrTab==='export') body.innerHTML = mgrExport();
 }
 
 function renderMgrKpis(){
-  const inService = DB.vehicles.filter(v=>v.status==='in_service').length;
-  const held = DB.vehicles.filter(v=>['held','attending_yard','move_to_vmu'].includes(v.status)).length;
-  const vor = DB.vehicles.filter(v=>v.status==='vor').length;
+  const inService = DB.vehicles.filter(v=>['in_service','released'].includes(v.status)).length;
+  const signedOn = DB.vehicles.filter(v=>v.activeSession).length;
+  const heldOrVor = DB.vehicles.filter(v=>['held','attending_yard','move_to_vmu','vor'].includes(v.status)).length;
   const openDefects = DB.defects.filter(d=>d.status==='REPORTED').length;
+  const releasedToday = getReleasedTodayRecords().length;
+  const kInService = mgrTab==='vehicles' && mgrFilter==='in_service';
+  const kSignedOn = mgrTab==='vehicles' && mgrFilter==='signed_on';
+  const kReleased = mgrTab==='released_today';
+  const kHeld = mgrTab==='vehicles' && mgrFilter==='attention';
+  const kOpenDef = mgrTab==='defects' && mgrDefectFilter==='open';
   document.getElementById('managerKpis').innerHTML = `
     <div class="kpi-strip">
-      <div class="kpi-box"><div class="kpi-num" style="color:#4ade80">${inService}</div><div class="kpi-label">In service</div></div>
-      <div class="kpi-box"><div class="kpi-num" style="color:#fbbf24">${held}</div><div class="kpi-label">Held / Attending</div></div>
-      <div class="kpi-box"><div class="kpi-num" style="color:#f87171">${vor}</div><div class="kpi-label">VOR</div></div>
-      <div class="kpi-box"><div class="kpi-num" style="color:#38bdf8">${openDefects}</div><div class="kpi-label">Open defects</div></div>
+      <div class="kpi-box clickable ${kInService?'active':''}" onclick="jumpMgrVehicles('in_service')"><div class="kpi-num" style="color:#4ade80">${inService}/${DB.vehicles.length}</div><div class="kpi-label">In service</div></div>
+      <div class="kpi-box clickable ${kSignedOn?'active':''}" onclick="jumpMgrVehicles('signed_on')"><div class="kpi-num" style="color:#38bdf8">${signedOn}</div><div class="kpi-label">Signed on</div></div>
+      <div class="kpi-box clickable ${kReleased?'active':''}" onclick="setMgrTab('released_today')"><div class="kpi-num" style="color:#a7f3d0">${releasedToday}</div><div class="kpi-label">Fixed &amp; released today</div></div>
+      <div class="kpi-box clickable ${kHeld?'active':''}" onclick="jumpMgrVehicles('attention')"><div class="kpi-num" style="color:#fbbf24">${heldOrVor}</div><div class="kpi-label">Held / VOR</div></div>
+      <div class="kpi-box clickable ${kOpenDef?'active':''}" onclick="jumpMgrDefects('open')"><div class="kpi-num" style="color:#f87171">${openDefects}</div><div class="kpi-label">Open defects</div></div>
     </div>`;
 }
 
 function mgrVehicles(){
+  const redItems = getRedListItems();
   const filterTabs = `
     <div class="tabs" style="margin-bottom:14px">
       <button class="tab ${mgrFilter==='all'?'active':''}" onclick="setMgrFilter('all')">All (${DB.vehicles.length})</button>
-      <button class="tab ${mgrFilter==='attention'?'active':''}" onclick="setMgrFilter('attention')">Attention needed (${DB.vehicles.filter(v=>['vor','held','attending_yard','move_to_vmu'].includes(v.status)).length})</button>
+      <button class="tab ${mgrFilter==='attention'?'active':''}" onclick="setMgrFilter('attention')">Held / VOR (${DB.vehicles.filter(v=>['vor','held','attending_yard','move_to_vmu'].includes(v.status)).length})</button>
+      <button class="tab ${mgrFilter==='signed_on'?'active':''}" onclick="setMgrFilter('signed_on')">Signed on (${DB.vehicles.filter(v=>v.activeSession).length})</button>
       <button class="tab ${mgrFilter==='in_service'?'active':''}" onclick="setMgrFilter('in_service')">In service (${DB.vehicles.filter(v=>['in_service','released'].includes(v.status)).length})</button>
     </div>`;
 
   let list = [...DB.vehicles];
   if (mgrFilter === 'attention') list = list.filter(v => ['vor','held','attending_yard','move_to_vmu'].includes(v.status));
+  if (mgrFilter === 'signed_on') list = list.filter(v => !!v.activeSession);
   if (mgrFilter === 'in_service') list = list.filter(v => ['in_service','released'].includes(v.status));
   list.sort((a,b)=>(STATUS_PRIORITY[a.status]||9) - (STATUS_PRIORITY[b.status]||9));
 
@@ -1294,40 +2192,108 @@ function mgrVehicles(){
 
   return filterTabs + list.map(v=>{
     const last = DB.checks.filter(c=>c.vehicleId===v.id).sort((a,b)=>a.submittedAt<b.submittedAt?1:-1)[0];
-    const openCount = DB.defects.filter(d=>d.vehicleId===v.id && d.status==='REPORTED').length;
+    const openList = DB.defects.filter(d=>d.vehicleId===v.id && d.status==='REPORTED');
+    const openCount = openList.length;
+    const redCount = redItems.filter(r=>r.vehicleId===v.id).length;
+    const hh = getHotHandoverEligibility(v);
+    const activeBadge = v.activeSession
+      ? `<span class="badge b-blue">Signed on: ${esc(v.activeSession.driverName.split(' ')[0])} (Duty ${esc(v.activeSession.dutyNumber)})</span>`
+      : hh.eligible
+        ? `<span class="badge b-blue">Hot window: ${hh.remainingMins}m left</span>`
+        : '';
+    const releasedBadge = (v.status === 'released' || (last && last.releasedAt && isToday(last.releasedAt)))
+      ? `<span class="badge b-green">Released today</span>` : '';
+    const openPreview = openList.length
+      ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px">
+          ${openList.map(d=>`<div style="margin-top:3px"><span style="color:#fca5a5;font-weight:600">${esc(d.itemCat)}:</span> <span class="muted">${esc(d.description)}</span></div>`).join('')}
+        </div>` : '';
     return `<div class="card">
-      <div class="row" style="justify-content:space-between">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div>
-          <div style="font-weight:700">${v.reg} <span class="muted" style="font-weight:400">· Bus ${v.fleet}</span></div>
-          <div class="muted" style="font-size:13px">${v.type} · Last check: ${last?fmt(last.submittedAt):'—'}</div>
+          <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Bus ${esc(v.fleet)}</span></div>
+          <div class="muted" style="font-size:13px">${esc(v.type)} · Height ${esc(formatHeightDisplay(v.heightMeters))} · ${v.hasTacho?'Tacho (km)':'Miles'}${v.lastMileage!=null?` · ${Number(v.lastMileage).toLocaleString()} ${getMileageUnit(v)}`:''}</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">Last activity: ${last?fmt(last.submittedAt):'—'}${v.lastSignedOffAt?` · Signed off ${timeAgo(v.lastSignedOffAt)}`:''}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
           <span class="badge ${STATUS_BADGE[v.status]||'b-grey'}">${STATUS_LABEL[v.status]||v.status}</span>
+          ${releasedBadge}
+          ${activeBadge}
+          ${redCount?`<span class="badge b-red">🚨 Red List (${redCount})</span>`:''}
           ${openCount?`<span class="badge b-red">${openCount} open</span>`:''}
         </div>
       </div>
-      <div style="margin-top:10px">
+      ${openPreview}
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn ghost small" onclick="window._tlVehicle='${v.id}';setMgrTab('timeline')">View timeline →</button>
+        ${openCount?`<button class="btn ghost small" onclick="jumpMgrDefects('open')">View open defects →</button>`:''}
       </div>
     </div>`;
   }).join('');
 }
 
+function mgrReleasedToday(){
+  const recs = getReleasedTodayRecords();
+  if (!recs.length) {
+    return '<div class="empty">No vehicles have been fixed and released by engineers today.</div>';
+  }
+  return `
+    <div class="card success-card" style="padding:12px 16px">
+      <div style="font-weight:700">Vehicles Fixed &amp; Released Today (${recs.length})</div>
+      <div class="muted" style="font-size:13px;margin-top:2px">All vehicles cleared by engineers today and returned to service.</div>
+    </div>` +
+    recs.map(c => {
+      const v = DB.vehicles.find(x=>x.id===c.vehicleId);
+      const defs = DB.defects.filter(d=>d.checkId===c.id);
+      const basisBadge = c.releaseBasis === 'Monitored' ? 'b-amber' : 'b-green';
+      return `<div class="card">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-weight:700">${esc(c.vehicleReg)} <span class="muted" style="font-weight:400">· Bus ${esc(v?v.fleet:'—')}</span></div>
+            <div class="muted" style="font-size:13px;margin-top:2px">Released by <b>${esc(c.releasedBy)}</b> at ${fmtTime(c.releasedAt)} · Reported by ${esc(c.driverId)} at ${fmtTime(c.submittedAt)}</div>
+          </div>
+          <span class="badge ${basisBadge}">${esc(c.releaseBasis||'Released')}</span>
+        </div>
+        ${defs.length ? `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+          ${defs.map(d=>`<div style="font-size:13px;margin-top:4px"><b>${esc(d.itemCat)}</b> — <span class="muted">${esc(d.description)}</span></div>`).join('')}
+        </div>` : ''}
+        <div style="margin-top:10px">
+          <button class="btn ghost small" onclick="window._tlVehicle='${c.vehicleId}';setMgrTab('timeline')">View timeline →</button>
+        </div>
+      </div>`;
+    }).join('');
+}
+
 function mgrDefects(){
-  const list = DB.defects.slice().sort((a,b)=>{
-    // open first, then by reported date desc
+  const redItems = getRedListItems();
+  const openCount = DB.defects.filter(d=>d.status==='REPORTED').length;
+  const monCount = DB.defects.filter(d=>d.status==='RESOLVED_MONITORED').length;
+  const resCount = DB.defects.filter(d=>d.status!=='REPORTED' && d.status!=='RESOLVED_MONITORED').length;
+  const filterTabs = `
+    <div class="tabs" style="margin-bottom:14px">
+      <button class="tab ${mgrDefectFilter==='all'?'active':''}" onclick="setMgrDefectFilter('all')">All (${DB.defects.length})</button>
+      <button class="tab ${mgrDefectFilter==='open'?'active':''}" onclick="setMgrDefectFilter('open')">Open (${openCount})</button>
+      <button class="tab ${mgrDefectFilter==='monitored'?'active':''}" onclick="setMgrDefectFilter('monitored')">Monitored (${monCount})</button>
+      <button class="tab ${mgrDefectFilter==='resolved'?'active':''}" onclick="setMgrDefectFilter('resolved')">Resolved (${resCount})</button>
+    </div>`;
+
+  let list = DB.defects.slice();
+  if (mgrDefectFilter === 'open') list = list.filter(d=>d.status==='REPORTED');
+  else if (mgrDefectFilter === 'monitored') list = list.filter(d=>d.status==='RESOLVED_MONITORED');
+  else if (mgrDefectFilter === 'resolved') list = list.filter(d=>d.status!=='REPORTED' && d.status!=='RESOLVED_MONITORED');
+
+  list.sort((a,b)=>{
     const oa = a.status==='REPORTED' ? 0 : 1;
     const ob = b.status==='REPORTED' ? 0 : 1;
     if (oa !== ob) return oa - ob;
     return a.reportedAt < b.reportedAt ? 1 : -1;
   });
-  if(!list.length) return '<div class="empty">No defects recorded yet.</div>';
-  return list.map(d=>{
+  if(!list.length) return filterTabs + `<div class="empty">${DB.defects.length?'No defects match this filter.':'No defects recorded yet.'}</div>`;
+  return filterTabs + list.map(d=>{
     const badge = d.status==='REPORTED'?'b-red':d.status==='RESOLVED_VOR'?'b-red':d.status==='RESOLVED_MONITORED'?'b-amber':'b-green';
-    const label = d.status==='REPORTED'?'Reported':d.status==='RESOLVED_RECTIFIED'?'Rectified':d.status==='RESOLVED_MONITORED'?'Monitored':d.status==='RESOLVED_NO_FAULT'?'No fault':d.status==='RESOLVED_VOR'?'VOR':'Resolved';
+    const label = d.status==='REPORTED'?'Reported':d.status==='RESOLVED_RECTIFIED'?'Rectified':d.status==='RESOLVED_MONITORED'?'Monitored':d.status==='RESOLVED_MONITORED_CLEARED'?'Monitored (Cleared)':d.status==='RESOLVED_NO_FAULT'?'No fault':d.status==='RESOLVED_VOR'?'VOR':'Resolved';
+    const isRed = redItems.some(r => r.vehicleId === d.vehicleId && r.itemCat === d.itemCat);
     const totalOpen = durationBetween(d.reportedAt, d.resolvedAt);
-    const photoHtml = d.photos.length ? `<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${d.itemCat}')">🖼</div>`).join('')}</div>` : '';
-    // Events with delta column
+    const photoHtml = d.photos.length ? `<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${esc(d.itemCat)}')">🖼</div>`).join('')}</div>` : '';
     let prevTs = null;
     const eventHtml = d.events.map(e=>{
       const delta = prevTs ? durationBetween(prevTs, e.ts) : '';
@@ -1337,17 +2303,20 @@ function mgrDefects(){
           <span class="tl-time">${fmt(e.ts)}</span>
           <span class="tl-delta">${delta?'+'+delta:''}</span>
         </div>
-        <div class="tl-text" style="padding-left:0;margin-top:2px">${e.type.replace(/_/g,' ')} — ${e.actor}${e.note?' · '+e.note:''}</div>
+        <div class="tl-text" style="padding-left:0;margin-top:2px">${esc(e.type.replace(/_/g,' '))} — ${esc(e.actor)}${e.note?' · '+esc(e.note):''}</div>
       </div>`;
     }).join('');
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div>
-          <div style="font-weight:700">${d.vehicleReg} <span class="muted" style="font-weight:400">· ${d.itemCat}</span></div>
-          <div class="muted" style="font-size:13px;margin-top:2px">${d.description}</div>
+          <div style="font-weight:700">${esc(d.vehicleReg)} <span class="muted" style="font-weight:400">· ${esc(d.itemCat)}</span></div>
+          <div class="muted" style="font-size:13px;margin-top:2px">${esc(d.description)}</div>
           <div class="muted" style="font-size:12px;margin-top:4px">Reported ${fmt(d.reportedAt)}${d.resolvedAt?' · '+totalOpen+' total':` · open ${timeAgo(d.reportedAt)}`}</div>
         </div>
-        <span class="badge ${badge}">${label}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          ${isRed?'<span class="badge b-red">🚨 Red List</span>':''}
+          <span class="badge ${badge}">${label}</span>
+        </div>
       </div>
       ${photoHtml}
       <details style="margin-top:12px" ${d.status==='REPORTED'?'open':''}>
@@ -1358,18 +2327,44 @@ function mgrDefects(){
   }).join('');
 }
 
+function checkKindLabel(k){
+  if (k === 'hot_handover') return 'Hot Handover';
+  if (k === 'sign_off') return 'Sign-Off';
+  if (k === 'engineer_bypass') return 'Engineer Bypass';
+  return 'Full Check';
+}
+
 function mgrTimeline(){
-  const opts = DB.vehicles.map(v=>`<option value="${v.id}" ${window._tlVehicle===v.id?'selected':''}>${v.reg} · Bus ${v.fleet}</option>`).join('');
+  const opts = DB.vehicles.map(v=>`<option value="${v.id}" ${window._tlVehicle===v.id?'selected':''}>${esc(v.reg)} · Bus ${esc(v.fleet)}</option>`).join('');
   const sel = window._tlVehicle || DB.vehicles[0].id;
   const events = [];
   DB.checks.filter(c=>c.vehicleId===sel).forEach(c=>{
-    events.push({ts:c.submittedAt, kind:'check', text:`Check by ${c.driverId} — ${c.result==='nil_defect'?'nil defect':c.responses.filter(r=>r.outcome==='defect').length+' defect(s)'} [${c.status}]`});
-    c.events.forEach(e=>{ if(e.type!=='SUBMITTED') events.push({ts:e.ts, kind:'eng', text:`${e.type.replace(/_/g,' ')} — ${e.actor}${e.note?' · '+e.note:''}`}); });
+    const kind = checkKindLabel(c.checkKind);
+    const meta = [
+      c.dutyNumber ? `Duty ${c.dutyNumber}` : '',
+      c.mileage != null ? `${c.mileage} ${c.mileageUnit||''}` : '',
+      c.enteredHeight ? `Height ${c.enteredHeight}` : '',
+      c.fuelPct != null ? `Fuel ${c.fuelPct}%` : '',
+      c.adbluePct != null ? `AdBlue ${c.adbluePct}%` : '',
+    ].filter(Boolean).join(' · ');
+    events.push({
+      ts:c.submittedAt,
+      kind: c.checkKind==='engineer_bypass' ? 'eng' : 'check',
+      text:`${kind} by ${c.driverId} — ${c.result==='nil_defect'?'nil defect':c.result==='engineer_bypass'?'forced sign-off':c.responses.filter(r=>r.outcome==='defect').length+' defect(s)'} [${c.status}]${meta?' · '+meta:''}`
+    });
+    c.events.forEach(e=>{
+      if(!['SUBMITTED','HOT_HANDOVER','SHIFT_SIGNED_OFF'].includes(e.type)) {
+        events.push({ts:e.ts, kind:'eng', text:`${e.type.replace(/_/g,' ')} — ${e.actor}${e.note?' · '+e.note:''}`});
+      }
+    });
   });
   DB.defects.filter(d=>d.vehicleId===sel).forEach(d=>{
     d.events.forEach(e=>{
-      events.push({ts:e.ts, kind:e.type==='REPORTED'?'defect':'good', text:`${d.itemCat} — ${e.type.replace(/_/g,' ')} by ${e.actor}`});
+      events.push({ts:e.ts, kind:e.type==='REPORTED'?'defect':'good', text:`${d.itemCat} — ${e.type.replace(/_/g,' ')} by ${e.actor}${e.note?' · '+e.note:''}`});
     });
+  });
+  (DB.redListLog||[]).filter(r=>r.vehicleId===sel).forEach(r=>{
+    events.push({ts:r.ts, kind:'eng', text:`RED LIST CLEARED (${r.itemCat}) — ${r.actor}${r.note?' · '+r.note:''}`});
   });
   events.sort((a,b)=>a.ts<b.ts?-1:1);
   return `
@@ -1380,7 +2375,7 @@ function mgrTimeline(){
     ${events.length?`<div class="card"><div class="tl">
       ${events.map(e=>`<div class="tl-item ${e.kind}">
         <div class="tl-time">${fmt(e.ts)}</div>
-        <div class="tl-text" style="padding-left:0;margin-top:2px">${e.text}</div>
+        <div class="tl-text" style="padding-left:0;margin-top:2px">${esc(e.text)}</div>
       </div>`).join('')}
     </div></div>`:'<div class="empty">No events for this vehicle yet.</div>'}`;
 }
@@ -1389,14 +2384,14 @@ function mgrExport(){
   return `
     <div class="card">
       <h2>Printable operations report</h2>
-      <p class="muted" style="font-size:13px">A formatted, print-ready report — perfect for managers, auditors, or DVSA visits. Opens in a new window; use your browser's Print / Save as PDF option.</p>
+      <p class="muted" style="font-size:13px">A formatted, print-ready report — perfect for managers, auditors, or DVSA visits.</p>
       <button class="btn" style="margin-top:12px;padding:14px;width:100%" onclick="openPrintReport()">🖨 Open printable report</button>
     </div>
     <div class="card">
       <h2>CSV data exports</h2>
-      <p class="muted" style="font-size:13px">Clean, human-readable CSVs with proper dates (DD/MM/YYYY HH:MM).</p>
+      <p class="muted" style="font-size:13px">Clean, human-readable CSVs with proper dates (DD/MM/YYYY HH:MM), duty numbers, mileage, heights, fuel, and AdBlue.</p>
       <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button class="btn small" onclick="exportChecksCSV()">Checks</button>
+        <button class="btn small" onclick="exportChecksCSV()">Checks &amp; Sign-Offs</button>
         <button class="btn small" onclick="exportDefectsCSV()">Defects</button>
         <button class="btn small ghost" onclick="exportEventsCSV()">Defect events</button>
         <button class="btn small ghost" onclick="exportJSON()">Full JSON backup</button>
@@ -1404,26 +2399,48 @@ function mgrExport(){
     </div>
     <div class="card">
       <h2>Retention</h2>
-      <div class="srow"><div class="nm">Checks retained</div><span>${DB.checks.length}</span></div>
+      <div class="srow"><div class="nm">Records retained</div><span>${DB.checks.length}</span></div>
       <div class="srow"><div class="nm">Defects retained</div><span>${DB.defects.length}</span></div>
-      <div class="srow"><div class="nm">Unsynced checks</div><span>${DB.checks.filter(c=>!c.synced).length}</span></div>
+      <div class="srow"><div class="nm">Unsynced records</div><span>${DB.checks.filter(c=>!c.synced).length}</span></div>
       <div class="srow"><div class="nm">Retention period</div><span>15 months</span></div>
     </div>
     <div class="card">
-      <h2>Demo</h2>
-      <button class="btn small ghost" onclick="resetDemo()">Reset demo data</button>
+      <h2>Demo &amp; Timer Testing</h2>
+      <p class="muted" style="font-size:13px">Simulate 35 minutes passing on signed-off vehicles to test forced Full Checks, or reset all demo data.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn small ghost" onclick="simulateExpiredSignOffs()">⏱ Simulate +35m idle</button>
+        <button class="btn small ghost" onclick="resetDemo()">Reset demo data</button>
+      </div>
     </div>`;
 }
 
+function simulateExpiredSignOffs(){
+  let count = 0;
+  const past = new Date(Date.now() - 35 * 60 * 1000).toISOString();
+  DB.vehicles.forEach(v => {
+    if (v.lastSignedOffAt) { v.lastSignedOffAt = past; count++; }
+  });
+  saveDB();
+  renderManager();
+  alert(count ? `Updated ${count} signed-off vehicle(s) to 35m ago (30-min Hot Handover window expired).` : 'No signed-off vehicles waiting in the 30-min window right now.');
+}
+
 /* ============================================================
-   PRINTABLE REPORT
+   PRINTABLE REPORT (POPUP + IN-APP WEBVIEW FALLBACK)
    ============================================================ */
 function openPrintReport(){
-  const w = window.open('', '_blank');
-  if(!w){ alert('Please allow pop-ups to view the report.'); return; }
-  w.document.open();
-  w.document.write(buildReportHTML());
-  w.document.close();
+  const html = buildReportHTML();
+  let w = null;
+  try { w = window.open('', '_blank'); } catch(e){}
+  if(w && !w.closed){
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    return;
+  }
+  const frame = document.getElementById('reportFrame');
+  frame.srcdoc = html;
+  document.getElementById('reportOverlay').classList.add('active');
 }
 
 function buildReportHTML(){
@@ -1431,7 +2448,7 @@ function buildReportHTML(){
   const dateStr = now.toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric'});
   const timeStr = now.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
 
-  const inService = DB.vehicles.filter(v=>v.status==='in_service').length;
+  const inService = DB.vehicles.filter(v=>['in_service','released'].includes(v.status)).length;
   const held = DB.vehicles.filter(v=>['held','attending_yard','move_to_vmu'].includes(v.status)).length;
   const vor = DB.vehicles.filter(v=>v.status==='vor').length;
   const openDefects = DB.defects.filter(d=>d.status==='REPORTED').length;
@@ -1441,15 +2458,30 @@ function buildReportHTML(){
 
   const vehicleRows = vehiclesSorted.map(v=>{
     const last = DB.checks.filter(c=>c.vehicleId===v.id).sort((a,b)=>a.submittedAt<b.submittedAt?1:-1)[0];
-    const badgeClass = v.status==='in_service'?'b-green':v.status==='vor'?'b-red':v.status==='released'?'b-green':'b-amber';
+    const badgeClass = ['in_service','released'].includes(v.status)?'b-green':v.status==='vor'?'b-red':'b-amber';
+    const activeTxt = v.activeSession ? `${esc(v.activeSession.driverName)} (Duty ${esc(v.activeSession.dutyNumber)})` : '—';
     return `<tr>
-      <td><strong>${v.reg}</strong></td>
-      <td>Bus ${v.fleet}</td>
-      <td>${v.type}</td>
+      <td><strong>${esc(v.reg)}</strong></td>
+      <td>Bus ${esc(v.fleet)}</td>
+      <td>${esc(formatHeightDisplay(v.heightMeters))}</td>
+      <td>${v.lastMileage!=null?Number(v.lastMileage).toLocaleString()+' '+getMileageUnit(v):'—'}</td>
       <td><span class="badge ${badgeClass}">${STATUS_LABEL[v.status]}</span></td>
+      <td>${activeTxt}</td>
       <td>${last?fmtDateTime(last.submittedAt):'—'}</td>
     </tr>`;
   }).join('');
+
+  const releasedTodayRows = getReleasedTodayRecords().map(c => {
+    const v = DB.vehicles.find(x=>x.id===c.vehicleId);
+    const defs = DB.defects.filter(d=>d.checkId===c.id).map(d=>d.itemCat).join(', ');
+    return `<tr>
+      <td>${fmtTime(c.releasedAt)}</td>
+      <td><strong>${esc(c.vehicleReg)}</strong> (Bus ${esc(v?v.fleet:'')})</td>
+      <td>${esc(defs||'—')}</td>
+      <td>${esc(c.releaseBasis||'Released')}</td>
+      <td>${esc(c.releasedBy||'Engineer')}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#999">No vehicles released today</td></tr>';
 
   function renderDefectBlock(d){
     const totalOpen = durationBetween(d.reportedAt, d.resolvedAt);
@@ -1457,13 +2489,13 @@ function buildReportHTML(){
     const eventRows = d.events.map(e=>{
       const delta = prevTs ? '+'+durationBetween(prevTs, e.ts) : '—';
       prevTs = e.ts;
-      return `<div class="event-row"><span class="event-time">${fmtDateTime(e.ts)}</span><span class="event-delta">${delta}</span><span>${e.type.replace(/_/g,' ')} · ${e.actor}${e.note?' — '+e.note:''}</span></div>`;
+      return `<div class="event-row"><span class="event-time">${fmtDateTime(e.ts)}</span><span class="event-delta">${delta}</span><span>${esc(e.type.replace(/_/g,' '))} · ${esc(e.actor)}${e.note?' — '+esc(e.note):''}</span></div>`;
     }).join('');
     return `<div class="defect-card">
       <div class="defect-head">
         <div>
-          <div class="defect-vehicle">${d.vehicleReg} · ${d.itemCat}</div>
-          <div class="defect-desc">${d.description}</div>
+          <div class="defect-vehicle">${esc(d.vehicleReg)} · ${esc(d.itemCat)}</div>
+          <div class="defect-desc">${esc(d.description)}</div>
           <div style="font-size:11px;color:#666">Reported ${fmtDateTime(d.reportedAt)}${d.resolvedAt?' · resolved in '+totalOpen:' · open for '+durationBetween(d.reportedAt, null)}</div>
         </div>
         <span class="badge ${d.status==='REPORTED'?'b-red':d.status==='RESOLVED_MONITORED'?'b-amber':'b-green'}">${d.status==='REPORTED'?'Open':d.status.replace('RESOLVED_','')}</span>
@@ -1477,15 +2509,19 @@ function buildReportHTML(){
 
   const checksSorted = [...DB.checks].sort((a,b)=>a.submittedAt<b.submittedAt?1:-1).slice(0, 30);
   const checkRows = checksSorted.map(c=>{
-    const v = DB.vehicles.find(x=>x.id===c.vehicleId);
-    const defectCount = c.responses.filter(r=>r.outcome==='defect').length;
-    const badgeClass = c.status==='complete'?'b-green':c.status==='void'?'b-red':'b-amber';
+    const defectCount = (c.responses||[]).filter(r=>r.outcome==='defect').length;
+    const badgeClass = c.status==='complete'?'b-green':c.status==='void'||c.status==='bypassed'?'b-red':'b-amber';
+    const resTxt = c.result==='nil_defect'?'Nil defect':c.result==='engineer_bypass'?'Engineer bypass':defectCount+' defect(s)';
     return `<tr>
       <td>${fmtDateTime(c.submittedAt)}</td>
-      <td>${c.vehicleReg}</td>
-      <td>${c.driverId}</td>
-      <td>${c.result==='nil_defect'?'Nil defect':defectCount+' defect(s)'}</td>
-      <td><span class="badge ${badgeClass}">${c.status}</span></td>
+      <td>${esc(checkKindLabel(c.checkKind))}</td>
+      <td>${esc(c.vehicleReg)}</td>
+      <td>${esc(c.driverId)} (${esc(c.dutyNumber||'—')})</td>
+      <td>${c.mileage!=null?c.mileage+' '+(c.mileageUnit||''):'—'}</td>
+      <td>${c.enteredHeight?esc(c.enteredHeight):'—'}</td>
+      <td>${c.fuelPct!=null?c.fuelPct+'%'+(c.adbluePct!=null?' / '+c.adbluePct+'%':''):'—'}</td>
+      <td>${resTxt}</td>
+      <td><span class="badge ${badgeClass}">${esc(c.status)}</span></td>
     </tr>`;
   }).join('');
 
@@ -1531,7 +2567,7 @@ function buildReportHTML(){
     <div class="report-header">
       <div>
         <div class="report-title">Walkaround <span>Operations Report</span></div>
-        <div class="report-sub">Depot compliance & vehicle status summary</div>
+        <div class="report-sub">Depot compliance &amp; vehicle status summary</div>
       </div>
       <div class="report-meta">
         <div>${dateStr}</div>
@@ -1548,8 +2584,14 @@ function buildReportHTML(){
 
     <div class="section">
       <h2 class="section-title">Vehicle status (${DB.vehicles.length} vehicles)</h2>
-      <table><thead><tr><th>Registration</th><th>Fleet</th><th>Type</th><th>Status</th><th>Last check</th></tr></thead>
+      <table><thead><tr><th>Registration</th><th>Fleet</th><th>Height</th><th>Mileage</th><th>Status</th><th>Signed-On Driver</th><th>Last Activity</th></tr></thead>
       <tbody>${vehicleRows}</tbody></table>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">Vehicles Fixed &amp; Released Today</h2>
+      <table><thead><tr><th>Time</th><th>Vehicle</th><th>Defects Cleared</th><th>Release Basis</th><th>Released By</th></tr></thead>
+      <tbody>${releasedTodayRows}</tbody></table>
     </div>
 
     <div class="section">
@@ -1563,9 +2605,9 @@ function buildReportHTML(){
     </div>
 
     <div class="section">
-      <h2 class="section-title">Recent checks (${checksSorted.length})</h2>
-      <table><thead><tr><th>Date</th><th>Vehicle</th><th>Driver</th><th>Result</th><th>Status</th></tr></thead>
-      <tbody>${checkRows || '<tr><td colspan="5" style="text-align:center;color:#999">No checks recorded</td></tr>'}</tbody></table>
+      <h2 class="section-title">Recent checks, handovers &amp; sign-offs (${checksSorted.length})</h2>
+      <table><thead><tr><th>Date</th><th>Type</th><th>Vehicle</th><th>Driver (Duty)</th><th>Mileage</th><th>Height</th><th>Fuel / AdBlue</th><th>Result</th><th>Status</th></tr></thead>
+      <tbody>${checkRows || '<tr><td colspan="9" style="text-align:center;color:#999">No records yet</td></tr>'}</tbody></table>
     </div>
 
     <div class="report-footer">
@@ -1586,17 +2628,22 @@ function download(name, content, mime){
 function escapeCSV(v){ return '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; }
 
 function exportChecksCSV(){
-  const rows = [['Check ID','Date','Time','Vehicle','Fleet','Driver','Duration','Result','Status','Released By','Released At','Sync']];
+  const rows = [['Record ID','Type','Date','Time','Vehicle','Fleet','Driver','Duty','Mileage','Unit','Entered Height','Fuel %','AdBlue %','Damage Checked','No Passengers','Duration','Result','Status','Released By','Released At','Sync']];
   [...DB.checks].sort((a,b)=>a.submittedAt<b.submittedAt?1:-1).forEach(c=>{
     const v = DB.vehicles.find(x=>x.id===c.vehicleId);
     const d = new Date(c.submittedAt);
     rows.push([
       c.id.slice(0,8),
+      checkKindLabel(c.checkKind),
       d.toLocaleDateString('en-GB'),
       d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
-      c.vehicleReg, v?v.fleet:'', c.driverId,
+      c.vehicleReg, v?v.fleet:'', c.driverId, c.dutyNumber||'',
+      c.mileage!=null?c.mileage:'', c.mileageUnit||'',
+      c.enteredHeight||'',
+      c.fuelPct!=null?c.fuelPct:'', c.adbluePct!=null?c.adbluePct:'',
+      c.damageChecked?'Yes':'', c.noPassengersConfirmed?'Yes':'',
       (c.durationMins||'')+' min',
-      c.result==='nil_defect'?'Nil defect':c.responses.filter(r=>r.outcome==='defect').length+' defect(s)',
+      c.result==='nil_defect'?'Nil defect':c.result==='engineer_bypass'?'Engineer bypass':(c.responses||[]).filter(r=>r.outcome==='defect').length+' defect(s)',
       c.status, c.releasedBy||'', c.releasedAt?fmtDateTime(c.releasedAt):'',
       c.synced?'Yes':'Pending',
     ]);
@@ -1638,13 +2685,16 @@ function exportJSON(){ download('walkaround_backup.json', JSON.stringify(DB,null
 function resetDemo(){
   if(!confirm('Reset all demo data?')) return;
   localStorage.removeItem(LS_KEY);
+  localSession = null;
+  saveLocalSession();
   DB = seed(); saveDB();
-  activeCheck=null; waitingCheckId=null; lastSubmittedId=null; lastDriverScreen='pod'; engineerVehicleId=null;
+  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null;
+  waitingCheckId=null; lastSubmittedId=null; lastDriverScreen='pod'; engineerVehicleId=null;
   updateTopbar(); renderPod();
 }
 
 /* ============================================================
-   ENGINEER CONSOLE (accordion)
+   ENGINEER CONSOLE (RED LIST + MONITORED EOD + HOLDS + SHIFTS)
    ============================================================ */
 function openEngineer(){ engineerVehicleId=null; engFilter='all'; renderEngineer(); showScreen('engineer'); }
 function setEngFilter(f){ engFilter=f; renderEngineer(); }
@@ -1653,74 +2703,251 @@ function toggleEngCard(id){ engineerVehicleId = (engineerVehicleId === id) ? nul
 function renderEngineer(){
   const body = document.getElementById('engineerBody');
   const tabs = document.getElementById('engFilterTabs');
-  const allActive = DB.vehicles.filter(v=>['held','move_to_vmu','attending_yard','vor'].includes(v.status));
+  const allDefectActive = DB.vehicles.filter(v=>['held','move_to_vmu','attending_yard','vor'].includes(v.status));
+  const activeSignedOn = DB.vehicles.filter(v=>!!v.activeSession);
+  const monitoredDefects = DB.defects.filter(d=>d.status==='RESOLVED_MONITORED');
+  const redList = getRedListItems();
 
-  // Filter tabs
   const counts = {
-    all: allActive.length,
-    held: allActive.filter(v=>v.status==='held').length,
-    move_to_vmu: allActive.filter(v=>v.status==='move_to_vmu').length,
-    attending_yard: allActive.filter(v=>v.status==='attending_yard').length,
-    vor: allActive.filter(v=>v.status==='vor').length,
+    all: allDefectActive.length + activeSignedOn.length + monitoredDefects.length + redList.length,
+    red_list: redList.length,
+    monitored: monitoredDefects.length,
+    active_shifts: activeSignedOn.length,
+    held: allDefectActive.filter(v=>v.status==='held').length,
+    move_to_vmu: allDefectActive.filter(v=>v.status==='move_to_vmu').length,
+    attending_yard: allDefectActive.filter(v=>v.status==='attending_yard').length,
+    vor: allDefectActive.filter(v=>v.status==='vor').length,
   };
   const tabData = [
-    ['all','All',counts.all],
-    ['held','Held',counts.held],
-    ['move_to_vmu','Move to VMU',counts.move_to_vmu],
-    ['attending_yard','Attending',counts.attending_yard],
-    ['vor','VOR',counts.vor],
+    ['all','All',counts.all,false],
+    ['red_list','🚨 Red List',counts.red_list,true],
+    ['monitored','Monitored (EOD)',counts.monitored,false],
+    ['active_shifts','Signed On',counts.active_shifts,false],
+    ['held','Held',counts.held,false],
+    ['move_to_vmu','Move to VMU',counts.move_to_vmu,false],
+    ['attending_yard','Attending',counts.attending_yard,false],
+    ['vor','VOR',counts.vor,false],
   ];
-  tabs.innerHTML = tabData.map(([k,l,c])=>`<button class="tab ${engFilter===k?'active':''}" onclick="setEngFilter('${k}')">${l} (${c})</button>`).join('');
+  tabs.innerHTML = tabData.map(([k,l,c,isRed])=>`<button class="tab ${isRed?'red-tab':''} ${engFilter===k?'active':''}" onclick="setEngFilter('${k}')">${l} (${c})</button>`).join('');
 
-  let list = engFilter === 'all' ? allActive : allActive.filter(v=>v.status===engFilter);
-  // Sort oldest first (longest held at top)
-  list.sort((a,b)=>{
-    const ca = DB.checks.find(c=>c.id===a.heldCheckId);
-    const cb = DB.checks.find(c=>c.id===b.heldCheckId);
-    const ta = ca?.submittedAt || '';
-    const tb = cb?.submittedAt || '';
-    if (ta && tb) return ta < tb ? -1 : 1;
-    return 0;
-  });
+  const pinBar = `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <div style="font-weight:700;font-size:14px">Scanner Bypass PIN: <span class="mono" style="color:var(--accent);font-size:15px">${esc((DB.config&&DB.config.engineerBypassPin)||'9999')}</span></div>
+      <div class="muted" style="font-size:12px">Clears an abandoned driver sign-on at the QR scanner (forces Full Check for next driver).</div>
+    </div>
+    <button class="btn ghost small" onclick="changeEngineerPin()">Change PIN</button>
+  </div>`;
 
-  if (!list.length){
-    body.innerHTML = `<div class="empty">No vehicles ${engFilter==='all'?'awaiting engineer action':`with status "${engFilter.replace(/_/g,' ')}"`}.<br><span style="font-size:12px">Submit a check with a defect to populate this queue.</span></div>`;
-    return;
+  let html = pinBar;
+
+  if (redList.length && engFilter === 'all') {
+    html += `<div class="card danger-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:700;color:#fca5a5">🚨 Red List Alert — ${redList.length} repeat fault${redList.length>1?'s':''} (3+ separate checks)</div>
+        <div class="muted" style="font-size:12px;color:#fecaca;margin-top:2px">Same checklist item flagged 3+ times on a vehicle across checks. Requires thorough inspection &amp; clearance.</div>
+      </div>
+      <button class="btn danger small" onclick="setEngFilter('red_list')">Review Red List</button>
+    </div>`;
   }
 
-  body.innerHTML = list.map(v=>{
-    const check = DB.checks.find(c=>c.id===v.heldCheckId);
-    const defects = check ? DB.defects.filter(d=>d.checkId===check.id) : [];
-    const isExpanded = engineerVehicleId === v.id;
-    const heldFor = check ? timeAgo(check.submittedAt) : '';
-    return `<div class="eng-card ${isExpanded?'expanded':''}">
-      <div class="eng-head" onclick="toggleEngCard('${v.id}')">
-        <div class="row" style="justify-content:space-between">
+  // RED LIST SECTION
+  if (engFilter === 'all' || engFilter === 'red_list') {
+    if (redList.length) {
+      html += `<h2 style="margin-top:10px;color:#fca5a5">🚨 Repeat Fault Red List (${redList.length})</h2>`;
+      html += redList.map(r => `<div class="card danger-card">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap">
           <div>
-            <div style="font-weight:700">${v.reg} <span class="muted" style="font-weight:400">· Bus ${v.fleet}</span></div>
-            <div class="muted" style="font-size:13px;margin-top:2px">${defects.length} defect${defects.length===1?'':'s'}${heldFor?' · held '+heldFor:''}</div>
+            <div style="font-weight:700">${esc(r.vehicleReg)} · Bus ${esc(r.fleet)} — ${esc(r.itemCat)}</div>
+            <div class="muted" style="font-size:12px;color:#fecaca;margin-top:2px">Reported on <b>${r.count} separate checks</b> · Latest ${fmt(r.latestAt)}</div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <span class="badge ${STATUS_BADGE[v.status]}">${STATUS_LABEL[v.status]}</span>
-            <span class="muted">${isExpanded?'▾':'▸'}</span>
-          </div>
+          <span class="badge b-red">${r.count}x Repeat Fault</span>
         </div>
-      </div>
-      ${isExpanded ? `<div class="eng-body"><div class="eng-body-pad">
-        ${defects.length?`<div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Defects</div>
-          ${defects.map(d=>`<div style="padding:8px 0;border-top:1px solid var(--line)">
-            <div class="row" style="justify-content:space-between">
-              <div style="font-weight:600">${d.itemCat}</div>
-              <span class="badge ${d.status==='REPORTED'?'b-red':'b-green'}">${d.status==='REPORTED'?'Pending':d.status.replace('RESOLVED_','')}</span>
-            </div>
-            <div class="muted" style="font-size:13px;margin-top:3px">${d.description}</div>
-            ${d.photos.length?`<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${d.itemCat}')">🖼</div>`).join('')}</div>`:''}
+        <div style="margin-top:10px;border-top:1px solid #7f1d1d;padding-top:8px">
+          ${r.defects.map(d => `<div style="font-size:12px;margin-top:5px">
+            <span class="mono" style="color:#fca5a5">${fmt(d.reportedAt)}</span> ·
+            <b>${esc(d.status==='REPORTED'?'Open':d.status.replace('RESOLVED_',''))}</b> —
+            <span class="muted">${esc(d.description)}</span>
           </div>`).join('')}
-        `:''}
-        <div style="margin-top:14px">${renderEngineerActions(v, check, defects)}</div>
-      </div></div>`:''}
-    </div>`;
-  }).join('');
+        </div>
+        <div class="action-row">
+          <button class="eng-action success" onclick="clearRedListItem('${esc(r.vehicleId)}','${esc(r.itemCat)}')">✓ Clear from Red List</button>
+        </div>
+      </div>`).join('');
+    } else if (engFilter === 'red_list') {
+      body.innerHTML = html + '<div class="empty">No vehicles on the Red List. Items escalate here when reported 3+ times across separate checks.</div>';
+      return;
+    }
+  }
+
+  // MONITORED (ENGINEER END-OF-DAY) SECTION
+  if (engFilter === 'all' || engFilter === 'monitored') {
+    if (monitoredDefects.length) {
+      html += `<h2 style="margin-top:12px;color:#fbbf24">Monitored Defects — End-of-Day Review (${monitoredDefects.length})</h2>`;
+      html += monitoredDefects.map(d => {
+        const v = DB.vehicles.find(x=>x.id===d.vehicleId);
+        return `<div class="card warn-card">
+          <div class="row" style="justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:700">${esc(d.vehicleReg)} <span class="muted" style="font-weight:400">· Bus ${esc(v?v.fleet:'—')} · ${esc(d.itemCat)}</span></div>
+              <div class="muted" style="font-size:13px;margin-top:3px;color:#fde68a">${esc(d.description)}</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Monitored since ${fmt(d.resolvedAt||d.reportedAt)} (${timeAgo(d.resolvedAt||d.reportedAt)})</div>
+            </div>
+            <span class="badge b-amber">Monitored</span>
+          </div>
+          <div class="action-row">
+            <button class="eng-action success" onclick="clearMonitoredDefect('${d.id}')">✓ End-of-Day Clear (Checked &amp; OK)</button>
+            <button class="eng-action danger" onclick="escalateMonitoredToVor('${d.id}')">⛔ Escalate to VOR</button>
+          </div>
+        </div>`;
+      }).join('');
+    } else if (engFilter === 'monitored') {
+      body.innerHTML = html + '<div class="empty">No monitored defects pending end-of-day engineer review.</div>';
+      return;
+    }
+  }
+
+  // ACTIVE SIGNED-ON SHIFTS
+  if (engFilter === 'all' || engFilter === 'active_shifts') {
+    if (activeSignedOn.length) {
+      html += `<h2 style="margin-top:12px">Active Driver Sign-Ons (${activeSignedOn.length})</h2>`;
+      html += activeSignedOn.map(v => {
+        const s = v.activeSession;
+        return `<div class="card">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+            <div>
+              <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Bus ${esc(v.fleet)}</span></div>
+              <div class="muted" style="font-size:13px;margin-top:2px">Signed on: <b>${esc(s.driverName)}</b> (${esc(s.driverId)}) · Duty <b>${esc(s.dutyNumber)}</b> · ${fmtTime(s.signedOnAt)} (${durationBetween(s.signedOnAt,null)})</div>
+            </div>
+            <button class="eng-action warn" onclick="remoteForceSignOff('${v.id}')">🔓 Remote Force Sign-Off</button>
+          </div>
+        </div>`;
+      }).join('');
+    } else if (engFilter === 'active_shifts') {
+      body.innerHTML = html + '<div class="empty">No drivers are currently signed onto any vehicle.</div>';
+      return;
+    }
+  }
+
+  // DEFECT HOLDS & VOR
+  const showHoldsSection = !['red_list','monitored','active_shifts'].includes(engFilter);
+  if (showHoldsSection) {
+    let list = engFilter === 'all' ? allDefectActive : allDefectActive.filter(v=>v.status===engFilter);
+    list.sort((a,b)=>{
+      const ca = DB.checks.find(c=>c.id===a.heldCheckId);
+      const cb = DB.checks.find(c=>c.id===b.heldCheckId);
+      const ta = ca?.submittedAt || '';
+      const tb = cb?.submittedAt || '';
+      if (ta && tb) return ta < tb ? -1 : 1;
+      return 0;
+    });
+
+    if (engFilter === 'all' && list.length) html += `<h2 style="margin-top:14px">Defect Holds &amp; VOR (${list.length})</h2>`;
+    if (!list.length && !(engFilter==='all' && (activeSignedOn.length || monitoredDefects.length || redList.length))){
+      html += `<div class="empty">No vehicles ${engFilter==='all'?'awaiting engineer action':`with status "${engFilter.replace(/_/g,' ')}"`}.<br><span style="font-size:12px">Submit a check with a defect to populate this queue.</span></div>`;
+    } else {
+      html += list.map(v=>{
+        const check = DB.checks.find(c=>c.id===v.heldCheckId);
+        const defects = check ? DB.defects.filter(d=>d.checkId===check.id) : [];
+        const isExpanded = engineerVehicleId === v.id;
+        const heldFor = check ? timeAgo(check.submittedAt) : '';
+        return `<div class="eng-card ${isExpanded?'expanded':''}">
+          <div class="eng-head" onclick="toggleEngCard('${v.id}')">
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Bus ${esc(v.fleet)}</span></div>
+                <div class="muted" style="font-size:13px;margin-top:2px">${defects.length} defect${defects.length===1?'':'s'}${heldFor?' · held '+heldFor:''}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="badge ${STATUS_BADGE[v.status]}">${v.status==='released'?'Released':STATUS_LABEL[v.status]}</span>
+                <span class="muted">${isExpanded?'▾':'▸'}</span>
+              </div>
+            </div>
+          </div>
+          ${isExpanded ? `<div class="eng-body"><div class="eng-body-pad">
+            ${defects.length?`<div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Defects</div>
+              ${defects.map(d=>`<div style="padding:8px 0;border-top:1px solid var(--line)">
+                <div class="row" style="justify-content:space-between">
+                  <div style="font-weight:600">${esc(d.itemCat)}</div>
+                  <span class="badge ${d.status==='REPORTED'?'b-red':'b-green'}">${d.status==='REPORTED'?'Pending':d.status.replace('RESOLVED_','')}</span>
+                </div>
+                <div class="muted" style="font-size:13px;margin-top:3px">${esc(d.description)}</div>
+                ${d.photos.length?`<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${esc(d.itemCat)}')">🖼</div>`).join('')}</div>`:''}
+              </div>`).join('')}
+            `:''}
+            <div style="margin-top:14px">${renderEngineerActions(v, check, defects)}</div>
+          </div></div>`:''}
+        </div>`;
+      }).join('');
+    }
+  }
+
+  body.innerHTML = html;
+}
+
+function clearRedListItem(vehicleId, itemCat){
+  const note = prompt(`Clear "${itemCat}" from the Red List? Enter workshop/rectification note:`, 'Inspected & permanently rectified');
+  if (note === null) return;
+  const ts = nowISO();
+  const key = redListKey(vehicleId, itemCat);
+  DB.redListCleared[key] = { clearedAt: ts, clearedBy: 'Engineer', note: note.trim() || 'Cleared by Engineer' };
+  DB.redListLog.push({ vehicleId, itemCat, ts, actor: 'Engineer', note: note.trim() || 'Cleared from Red List' });
+  saveDB();
+  renderEngineer();
+}
+
+function clearMonitoredDefect(defectId){
+  const d = DB.defects.find(x=>x.id===defectId);
+  if (!d) return;
+  const note = prompt(`End-of-day check for "${d.itemCat}" on ${d.vehicleReg}. Enter note (optional):`, 'Checked at end of day — OK');
+  if (note === null) return;
+  const ts = nowISO();
+  d.status = 'RESOLVED_MONITORED_CLEARED';
+  d.monitored = false;
+  d.resolvedAt = ts;
+  d.resolvedBy = 'Engineer';
+  d.events.push({ type:'MONITORED_CLEARED', actor:'Engineer', ts, note: note.trim() || 'Cleared at end-of-day engineer inspection' });
+  saveDB();
+  renderEngineer();
+}
+
+function escalateMonitoredToVor(defectId){
+  const d = DB.defects.find(x=>x.id===defectId);
+  if (!d) return;
+  const v = DB.vehicles.find(x=>x.id===d.vehicleId);
+  if (!confirm(`Place ${d.vehicleReg} on VOR for "${d.itemCat}"?`)) return;
+  const ts = nowISO();
+  d.status = 'RESOLVED_VOR';
+  d.monitored = false;
+  d.resolvedAt = ts;
+  d.resolvedBy = 'Engineer';
+  d.events.push({ type:'ESCALATED_VOR', actor:'Engineer', ts, note:'Monitored defect escalated to VOR at end-of-day inspection' });
+  if (v) {
+    v.status = 'vor';
+    v.activeSession = null;
+    v.lastSignedOffAt = null;
+  }
+  saveDB();
+  renderEngineer();
+  updateTopbar();
+}
+
+function remoteForceSignOff(vehicleId){
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (!v || !v.activeSession) return;
+  const reason = prompt(`Force sign-off for ${v.reg} (${v.activeSession.driverName})? Enter reason:`, 'Driver left vehicle without signing off');
+  if (reason === null) return;
+  forceClearVehicleSession(vehicleId, 'Engineer Console', reason.trim() || 'Remote force sign-off');
+  renderEngineer();
+}
+
+function changeEngineerPin(){
+  const next = prompt('Enter new 4+ digit Engineer Bypass PIN:', (DB.config && DB.config.engineerBypassPin) || '9999');
+  if (next === null) return;
+  const clean = next.trim();
+  if (clean.length < 4) { alert('PIN must be at least 4 characters.'); return; }
+  DB.config.engineerBypassPin = clean;
+  saveDB();
+  renderEngineer();
 }
 
 function renderEngineerActions(v, check, defects){
@@ -1764,7 +2991,7 @@ function engineerAction(vehicleId, action){
     if (check){ check.status='void'; check.voidedBy='Engineer'; check.voidedAt=nowISO(); check.voidReason='Sent to workshop'; check.events.push({type:'VOR',actor:'Engineer',ts:nowISO(),note:'Vehicle off road — workshop required'}); }
     v.status = 'vor';
   } else if (action === 'returned_from_workshop'){
-    v.status = 'in_service'; v.heldCheckId = null;
+    v.status = 'in_service'; v.heldCheckId = null; v.lastSignedOffAt = null; v.activeSession = null;
   }
   saveDB(); engineerVehicleId = null; renderEngineer(); updateTopbar();
 }
@@ -1798,187 +3025,31 @@ setInterval(()=>{
 }, 1500);
 
 /* ============================================================
-   NEW FLOWS: SHIFT START, HOT HANDOVER, SIGN OFF
+   PERSISTENCE (LOCAL CACHE + FIREBASE CLOUD DATABASE)
    ============================================================ */
-function openShiftStart(vehicleId, canHotHandover){
+function loadLocalDB(){
   try {
-    const v = DB.vehicles.find(x=>x.id===vehicleId);
-    
-    // Check if the HTML exists
-    if(!document.getElementById('inputDuty')){
-      alert("ERROR: The Shift Start HTML is missing from the page!");
-      return;
-    }
-
-    document.getElementById('startTitle').textContent = 'Start Shift';
-    document.getElementById('startSub').textContent = `${v.reg} · Bus ${v.fleet}`;
-    document.getElementById('inputDuty').value = '';
-    document.getElementById('inputMileage').value = '';
-    document.getElementById('inputHeight').value = '';
-    
-    activeCheck = { vehicleId: vehicleId, canHotHandover: canHotHandover, vehicleReg: v.reg };
-    showScreen('shift-start');
-  } catch (error) {
-    alert("APP ERROR: " + error.message);
-  }
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? normalizeDB(JSON.parse(raw)) : seed();
+  } catch(e){ return seed(); }
 }
 
-function proceedToCheckType(){
-  // 👇 ADD THIS TEST ALERT 👇
-  alert("Next button clicked!");
-  
-  const duty = document.getElementById('inputDuty').value.trim();
-  const mileage = document.getElementById('inputMileage').value.trim();
-  const height = document.getElementById('inputHeight').value.trim();
-  
-  if(!duty || !mileage || !height){ 
-    alert('Please fill in Duty, Mileage, and Height.'); 
-    return; 
-  }
-
-  activeCheck.dutyNumber = duty;
-  activeCheck.startMileage = mileage;
-  activeCheck.mileageUnit = document.getElementById('inputMileageUnit').value;
-  activeCheck.height = height;
-  activeCheck.heightUnit = document.getElementById('inputHeightUnit').value;
-
-  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
-  document.getElementById('typeTitle').textContent = 'Choose Check Type';
-  document.getElementById('typeSub').textContent = `${v.reg} · Bus ${v.fleet}`;
-
-  const hotBtn = document.getElementById('hotHandoverBtnContainer');
-  if (activeCheck.canHotHandover) {
-    hotBtn.innerHTML = `<button class="btn success" style="width:100%;padding:20px;font-size:18px" onclick="startHotHandover()">🔥 Hot Handover (Vehicle used in last 30 mins)</button>`;
-  } else {
-    hotBtn.innerHTML = `<p class="muted" style="text-align:center;font-size:13px">Hot Handover unavailable (not used in last 30 mins).</p>`;
-  }
-  
-  showScreen('check-type');
-}
-
-function startHotHandover(){
-  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
-  document.getElementById('hotHandoverVehicle').textContent = `${v.reg} · Bus ${v.fleet}`;
-  showScreen('hot-handover');
-}
-
-function submitHotHandover(result){
-  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
-  const checkId = uid();
-  const now = nowISO();
-  
-  if (result === 'no_defects'){
-    const check = {
-      id: checkId, driverId: DB.session.driverId, vehicleId: activeCheck.vehicleId, vehicleReg: v.reg,
-      type: 'hot_handover', deviceId: DB.session.deviceId, templateVersion: 3,
-      startedAt: now, submittedAt: now, durationMins: 1,
-      result: 'nil_defect', status: 'complete', responses: [],
-      dutyNumber: activeCheck.dutyNumber, startMileage: activeCheck.startMileage, mileageUnit: activeCheck.mileageUnit,
-      height: activeCheck.height, heightUnit: activeCheck.heightUnit,
-      synced: false, events: [{type:'SUBMITTED', actor:DB.session.driverId, ts:now, note:'Hot Handover - Nil Defect'}]
-    };
-    DB.checks.push(check);
-    v.signedOnBy = DB.session.driverId;
-    v.signedOnAt = now;
-    saveDB();
-    alert('Hot Handover complete. Have a safe shift.');
-    returnToPod();
-  } else {
-    alert('Please complete the standard walkaround check to log the defect.');
-    startCheck(activeCheck.vehicleId, 'full');
-  }
-}
-
-function openSignOff(vehicleId){
-  const v = DB.vehicles.find(x=>x.id===vehicleId);
-  document.getElementById('signoffSub').textContent = `${v.reg} · Bus ${v.fleet}`;
-  document.getElementById('endMileage').value = '';
-  document.getElementById('endFuel').value = '';
-  document.getElementById('endAdblue').value = '';
-  document.getElementById('checkExtInt').checked = false;
-  document.getElementById('checkPassengers').checked = false;
-  activeCheck = { vehicleId: vehicleId };
-  showScreen('signoff');
-}
-
-function submitSignOff(result){
-  const mileage = document.getElementById('endMileage').value.trim();
-  const fuel = document.getElementById('endFuel').value.trim();
-  const adblue = document.getElementById('endAdblue').value.trim();
-  const extInt = document.getElementById('checkExtInt').checked;
-  const passengers = document.getElementById('checkPassengers').checked;
-
-  if(!mileage || !fuel){ alert('Please enter End Mileage and End Fuel %. '); return; }
-  if(!extInt || !passengers){ alert('You must confirm the interior/exterior check and the passenger check.'); return; }
-
-  const v = DB.vehicles.find(x=>x.id===activeCheck.vehicleId);
-  const now = nowISO();
-  const checkId = uid();
-
-  if (result === 'no_defects'){
-    const check = {
-      id: checkId, driverId: DB.session.driverId, vehicleId: activeCheck.vehicleId, vehicleReg: v.reg,
-      type: 'sign_off', deviceId: DB.session.deviceId, templateVersion: 3,
-      startedAt: now, submittedAt: now, durationMins: 1,
-      result: 'nil_defect', status: 'complete', responses: [],
-      endMileage: mileage, mileageUnit: document.getElementById('endMileageUnit').value,
-      endFuel: fuel, endAdblue: adblue,
-      checkedDamage: extInt, noPassengers: passengers,
-      synced: false, events: [{type:'SIGNED_OFF', actor:DB.session.driverId, ts:now, note:'Vehicle signed off defect free'}]
-    };
-    DB.checks.push(check);
-    
-    v.signedOnBy = null;
-    v.signedOnAt = null;
-    v.lastSignedOffAt = now;
-    v.status = 'in_service';
-    
-    saveDB();
-    alert('Shift signed off successfully. Vehicle returned to service.');
-    returnToPod();
-  } else {
-    alert('Please complete a full walkaround check to log the end-of-shift defect.');
-    v.signedOnBy = null;
-    v.status = 'in_service';
-    saveDB();
-    startCheck(activeCheck.vehicleId, 'full');
-  }
-}
-
-function engineerOverrideSignOn(vehicleId){
-  const pin = prompt('Enter Engineer PIN to override sign-on (Demo PIN: 1234)');
-  if(pin === '1234'){
-    const v = DB.vehicles.find(x=>x.id===vehicleId);
-    v.signedOnBy = null;
-    saveDB();
-    alert('Sign-on overridden. You can now start your shift.');
-    closeScan();
-  } else if (pin !== null) {
-    alert('Incorrect PIN');
-  }
-}
-  
-/* ============================================================
-   FIREBASE CLOUD DATABASE
-   ============================================================ */
 async function loadDB() {
+  if (!window.firestore) return;
   const { doc, onSnapshot, setDoc } = window.firestore;
   const dbDocRef = doc(window.firestore.db, "appData", "state");
-  
+
   onSnapshot(dbDocRef, (docSnap) => {
     if (docSnap.exists()) {
-      const cloudData = docSnap.data();
-      const localSession = DB ? DB.session : null; // Save local login state
-      DB = cloudData;
-      DB.session = localSession; // Restore local login state
+      DB = normalizeDB(docSnap.data());
+      try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
     } else {
-      console.log("No data found, creating initial seed data.");
-      DB = seed();
-      setDoc(dbDocRef, DB);
+      DB = loadLocalDB();
+      setDoc(dbDocRef, DB).catch(e=>console.error("Init save error:", e));
     }
-    
-    // Refresh the UI whenever data arrives from the cloud
+    updateTopbar();
     if (document.getElementById('screen-pod').classList.contains('active')) renderPod();
+    else if (document.getElementById('screen-vehicle').classList.contains('active')) renderVehicleSelect();
     else if (document.getElementById('screen-engineer').classList.contains('active')) renderEngineer();
     else if (document.getElementById('screen-manager').classList.contains('active')) renderManager();
     else if (document.getElementById('screen-waiting').classList.contains('active') && waitingCheckId) renderWaiting();
@@ -1986,6 +3057,8 @@ async function loadDB() {
 }
 
 async function saveDB() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
+  if (!online || !window.firestore) return;
   const { doc, setDoc } = window.firestore;
   const dbDocRef = doc(window.firestore.db, "appData", "state");
   try {
@@ -1998,9 +3071,11 @@ async function saveDB() {
 /* ============================================================
    BOOT
    ============================================================ */
-DB = seed();
-updateTopbar(); 
-renderPod(); 
+localSession = loadLocalSession();
+DB = loadLocalDB();
+updateTopbar();
+if (localSession) { renderVehicleSelect(); showScreen('vehicle'); }
+else renderPod();
 </script>
 
 <!-- FIREBASE SDK INITIALIZATION -->
@@ -2020,9 +3095,8 @@ renderPod();
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // Make these available to your main script
   window.firestore = { doc, onSnapshot, setDoc, db };
-loadDB(); 
+  loadDB();
 </script>
 </body>
 </html>
