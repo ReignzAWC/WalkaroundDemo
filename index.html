@@ -139,6 +139,13 @@ h2{font-size:17px;margin:0 0 10px}
   padding:10px 12px;text-align:left;cursor:pointer;color:var(--text);font-family:inherit;
 }
 .sim-veh-btn:active{background:var(--panel2)}
+.fleet-tools{margin:10px 0 14px;display:flex;flex-direction:column;gap:10px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);
+  color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.chip.active{background:var(--accent);color:#08111f;border-color:var(--accent)}
 
 .scan-overlay{
   position:fixed; inset:0; background:#05090f; z-index:100;
@@ -445,7 +452,12 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
       <div class="qr-sub">Scan to start a check, hot handover, or sign off when leaving the vehicle</div>
     </div>
     <div class="sim-fleet">
-      <div class="sim-fleet-label">Or simulate QR scan for specific vehicle</div>
+      <div class="sim-fleet-label">Or find &amp; scan a specific vehicle</div>
+      <div class="fleet-tools">
+        <input type="text" id="vehSearchInput" placeholder="Search fleet #, reg plate, make or model…" oninput="vehSearch=this.value;renderSimFleetGrid()" />
+        <div class="chip-row" id="vehTypeChips"></div>
+        <div class="muted" id="vehCountNote" style="font-size:12px"></div>
+      </div>
       <div class="sim-grid" id="simFleetGrid"></div>
     </div>
   </section>
@@ -613,7 +625,9 @@ const WALKAROUND_ITEMS = [
 ];
 function buildTemplate(list){ return list.map((x,i)=>({id:'itm_'+i,seq:i,cat:x[0],prompt:x[1],safetyItem:x[2]})); }
 const TEMPLATES = { 'double-decker': buildTemplate(WALKAROUND_ITEMS), 'minibus': buildTemplate(WALKAROUND_ITEMS) };
+function getChecklistTemplate(v){ return (v && TEMPLATES[v.type]) ? TEMPLATES[v.type] : buildTemplate(WALKAROUND_ITEMS); }
 const TEMPLATE_VERSION = 4;
+const FLEET_VERSION = 2;
 
 function uid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;const v=c==='x'?r:(r&0x3|0x8);return v.toString(16)})}
 function nowISO(){return new Date().toISOString()}
@@ -647,9 +661,9 @@ function metersToFtIn(m){
   return { ft: Math.floor(totalIn / 12), inches: totalIn % 12 };
 }
 function formatHeightDisplay(m){
-  if(!m) return '—';
+  if(m == null || isNaN(m)) return 'N/A';
   const {ft, inches} = metersToFtIn(m);
-  return `${Number(m).toFixed(2)}m (${ft}ft ${inches}in)`;
+  return `${Number(m).toFixed(2)}m (${ft}' ${inches}")`;
 }
 function getHotHandoverEligibility(v){
   if (!v || !['in_service','released'].includes(v.status) || v.activeSession || !v.lastSignedOffAt) {
@@ -714,6 +728,9 @@ let mgrTab = 'vehicles';
 let mgrFilter = 'all';
 let mgrDefectFilter = 'all';
 let engFilter = 'all';
+let vehSearch = '';
+let vehTypeFilter = 'all';
+let mgrVehSearch = '';
 let engSignInTargetId = null;
 let engActionDraft = {};
 let scanIdx = 0;
@@ -723,10 +740,262 @@ let engineerVehicleId = null;
 let lastDriverScreen = 'pod';
 
 /* ============================================================
-   DB & MIGRATION
+   DB & MIGRATION (209-VEHICLE OPERATOR FLEET)
    ============================================================ */
+// Format: [fleet, vrm, make, model, hasTacho (1/0), heightFt (or null), heightIn (or null), pax (or null)]
+const FLEET_CSV_DATA = [
+  ['7','YE66 LVT','Yutong','TC9',1,11,0,35],
+  ['11','YE66 LVS','Yutong','TC9',1,11,0,35],
+  ['22','YC68 VKB','Yutong','TC12',1,12,9,53],
+  ['23','YC68 VKD','Yutong','TC12',1,12,9,53],
+  ['24','YC68 VKE','Yutong','TC12',1,12,9,53],
+  ['25','YC68 VKF','Yutong','TC12',1,12,9,53],
+  ['26','YC68 VKG','Yutong','TC12',1,12,9,53],
+  ['27','YC68 VKH','Yutong','TC12',1,12,9,53],
+  ['28','YC68 VKJ','Yutong','TC12',1,12,9,53],
+  ['29','YC68 VKK','Yutong','TC12',1,12,9,53],
+  ['30','YC68 VKL','Yutong','TC12',1,12,9,53],
+  ['31','YC68 VKM','Yutong','TC12',1,12,9,53],
+  ['32','YC68 VKN','Yutong','TC12',1,12,9,53],
+  ['33','YC68 VKO','Yutong','TC12',1,12,9,53],
+  ['34','YC68 VKP','Yutong','TC12',1,12,9,53],
+  ['35','YC68 VKR','Yutong','TC12',1,12,9,53],
+  ['36','YC68 VKS','Yutong','TC12',1,12,9,53],
+  ['37','YC68 VKT','Yutong','TC12',1,12,9,53],
+  ['38','YC68 VKU','Yutong','TC12',1,12,9,53],
+  ['39','YC68 VKV','Yutong','TC12',1,12,9,53],
+  ['40','YC68 VKX','Yutong','TC12',1,12,9,53],
+  ['41','YC68 VKZ','Yutong','TC12',1,12,9,53],
+  ['42','YC68 VLA','Yutong','TC12',1,12,9,53],
+  ['43','YC68 VLB','Yutong','TC12',1,12,9,53],
+  ['44','YC68 VLD','Yutong','TC12',1,12,9,53],
+  ['45','YC68 VLE','Yutong','TC12',1,12,9,53],
+  ['46','YC68 VLF','Yutong','TC12',1,12,9,53],
+  ['47','YC68 VLG','Yutong','TC12',1,12,9,53],
+  ['48','YC68 VLH','Yutong','TC12',1,12,9,53],
+  ['49','YC68 VLJ','Yutong','TC12',1,12,9,53],
+  ['50','YC68 VLK','Yutong','TC12',1,12,9,53],
+  ['51','YC68 VLL','Yutong','TC12',1,12,9,53],
+  ['52','YC68 VLM','Yutong','TC12',1,12,9,51],
+  ['53','YC68 VLN','Yutong','TC12',1,12,9,51],
+  ['54','YC68 VLO','Yutong','TC12',1,12,9,51],
+  ['55','YC68 VLP','Yutong','TC12',1,12,9,51],
+  ['56','YC68 VLR','Yutong','TC12',1,12,9,51],
+  ['57','YC68 VLS','Yutong','TC12',1,12,9,51],
+  ['58','YC68 VLT','Yutong','TC12',1,12,9,51],
+  ['59','YH68 YXR','Yutong','TC12',1,12,9,51],
+  ['60','YH68 YXS','Yutong','TC12',1,12,9,51],
+  ['61','YH68 YXT','Yutong','TC12',1,12,9,51],
+  ['62','YH68 YXU','Yutong','TC12',1,12,9,51],
+  ['63','YH68 YXV','Yutong','TC12',1,12,9,51],
+  ['64','YH68 YXW','Yutong','TC12',1,12,9,51],
+  ['71','BF21 EOE','Mercedes','Tourismo',1,12,2,53],
+  ['72','BF21 EOG','Mercedes','Tourismo',1,12,2,53],
+  ['77','BF21 EOM','Mercedes','Tourismo',1,12,2,53],
+  ['78','BF16 XPJ','Mercedes','Tourismo',1,12,0,53],
+  ['81','YX17 OHS','Plaxton','Leopard',1,11,5,59],
+  ['201','SN68 ALJ','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['202','SN68 ALK','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['203','SN68 AMP','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['204','SN68 AMR','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['205','SN68 AMM','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['206','SN68 ALH','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['207','SN68 ALD','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['208','SN68 ALC','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['209','SN68 AMJ','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['210','SN68 AMH','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['211','SN68 AMF','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['212','SN68 ALB','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['213','SN68 AKW','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['214','SN68 AME','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['215','SN68 AMC','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['217','SN68 AMB','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['218','SN68 AKT','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['219','SN68 ALA','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['220','SN68 AMA','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['221','SN68 ALZ','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['222','SN68 AKR','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['223','SN68 AKM','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['224','SK19 FDZ','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['225','SK19 FDU','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['226','SK19 FDY','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['227','SK19 FEO','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['228','SK19 FEM','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['229','SK19 FEJ','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['230','SK19 FEF','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['231','SK19 FEG','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['232','SK19 FDX','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['234','SK19 FDV','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['235','SK19 FDP','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['236','SN68 AMD','Wrightbus','Streetdeck MH3',0,14,6,83],
+  ['237','BK23 LTO','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['238','BK23 LTT','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['239','BK23 LTU','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['240','BK23 LTV','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['241','BK23 LTX','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['242','BK23 LTY','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['243','BK23 LTZ','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['244','BK23 LUA','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['245','BK23 LUB','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['246','BK23 LUD','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['247','BK23 LUE','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['248','BK23 LUF','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['249','BK23 LUH','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['250','BK23 LUJ','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['251','BK23 LUL','Wrightbus','Streetdeck MHV3',0,14,6,83],
+  ['252','BN74 JZG','Wrightbus','Streetdeck',0,14,6,83],
+  ['253','BN74 JZH','Wrightbus','Streetdeck',0,14,6,83],
+  ['254','BN74 JZJ','Wrightbus','Streetdeck',0,14,6,83],
+  ['255','BN74 JZK','Wrightbus','Streetdeck',0,14,6,83],
+  ['256','BN74 JZL','Wrightbus','Streetdeck',0,14,6,83],
+  ['257','BN74 JZM','Wrightbus','Streetdeck',0,14,6,83],
+  ['258','BN74 JZO','Wrightbus','Streetdeck',0,14,6,83],
+  ['259','BN74 JZP','Wrightbus','Streetdeck',0,14,6,83],
+  ['260','BN74 JZR','Wrightbus','Streetdeck',0,14,6,83],
+  ['261','BN74 JZT','Wrightbus','Streetdeck',0,14,6,83],
+  ['262','BN74 JZU','Wrightbus','Streetdeck',0,14,6,83],
+  ['263','BN74 JZV','Wrightbus','Streetdeck',0,14,6,83],
+  ['301','SK71 CKP','ADL','E400 MMC',1,13,10,85],
+  ['302','SK71 CKU','ADL','E400 MMC',1,13,10,85],
+  ['304','SK71 CLX','ADL','E400 MMC',1,13,10,85],
+  ['305','SK71 CKO','ADL','E400 MMC',1,13,10,85],
+  ['306','YX22 OJA','ADL','E400 MMC',1,13,10,85],
+  ['307','YX23 OOV','ADL','E400 MMC',1,13,10,85],
+  ['308','YX23 OSL','ADL','E400 MMC',1,13,10,85],
+  ['309','YX23 OUS','ADL','E400 MMC',1,13,10,85],
+  ['310','YX23 OUU','ADL','E400 MMC',1,13,10,85],
+  ['311','YX23 OUV','ADL','E400 MMC',1,13,10,85],
+  ['312','YX23 OUW','ADL','E400 MMC',1,13,10,85],
+  ['313','YX23 OUY','ADL','E400 MMC',1,13,10,85],
+  ['314','YX23 OWE','ADL','E400 MMC',1,13,10,85],
+  ['315','YX23 OWF','ADL','E400 MMC',1,13,10,85],
+  ['316','YX23 OWG','ADL','E400 MMC',1,13,10,85],
+  ['317','YX24 PBV','ADL','E400 MMC',1,13,10,85],
+  ['318','YX24 PBZ','ADL','E400 MMC',1,13,10,85],
+  ['319','YX74 OGL','ADL','E400 MMC',1,13,10,85],
+  ['320','YX74 OGM','ADL','E400 MMC',1,13,10,85],
+  ['321','YX74 OGN','ADL','E400 MMC',1,13,10,85],
+  ['322','YX74 OGO','ADL','E400 MMC',1,13,10,85],
+  ['323','YX74 OGP','ADL','E400 MMC',1,13,10,85],
+  ['324','YX74 OGR','ADL','E400 MMC',1,13,10,85],
+  ['325','YY74 RXG','ADL','E400 MMC',1,13,10,85],
+  ['326','YY74 RXH','ADL','E400 MMC',1,13,10,85],
+  ['327','YY74 RXJ','ADL','E400 MMC',1,13,10,85],
+  ['328','YY74 RXK','ADL','E400 MMC',1,13,10,85],
+  ['329','YX25 OEV','ADL','E400 MMC',1,13,10,85],
+  ['330','YX25 OEW','ADL','E400 MMC',1,13,10,85],
+  ['331','YX25 OHW','ADL','E400 MMC',1,13,10,85],
+  ['332','YX25 OHY','ADL','E400 MMC',1,13,10,85],
+  ['333','YX25 OHZ','ADL','E400 MMC',1,13,10,85],
+  ['334','YX25 OJA','ADL','E400 MMC',1,13,10,85],
+  ['335','YX25 OJB','ADL','E400 MMC',1,13,10,85],
+  ['336','YX25 OJC','ADL','E400 MMC',1,13,10,85],
+  ['337','YX25 OJD','ADL','E400 MMC',1,13,10,85],
+  ['338','YX25 OJE','ADL','E400 MMC',1,13,10,85],
+  ['339','YX75 LFJ','ADL','E400 MMC',1,13,10,85],
+  ['340','YX75 LFK','ADL','E400',1,13,10,85],
+  ['341','YX75 LFL','ADL','E400',1,13,10,85],
+  ['342','YX75 LFM','ADL','E400',1,13,10,85],
+  ['343','YX75 KUR','ADL','E400',1,13,10,85],
+  ['344','YX75 KUS','ADL','E400',1,13,10,85],
+  ['345','YX75 KUT','ADL','E400',1,13,10,85],
+  ['346','YY26 NUP','ADL','E400',1,13,10,85],
+  ['537','HW20 JFO','Ford','Transit Minibus',1,9,2,16],
+  ['538','HW20 JFV','Ford','Transit Minibus',1,9,2,16],
+  ['540','HW20 JFY','Ford','Transit Minibus',1,9,2,16],
+  ['541','HW20 JGO','Ford','Transit Minibus',1,9,2,16],
+  ['608','YX68 URH','ADL','E200 MMC',0,9,5,30],
+  ['609','YX68 URJ','ADL','E200 MMC',0,9,5,30],
+  ['610','YX23 OTH','ADL','E200 MMC',1,9,5,30],
+  ['611','YX23 OTJ','ADL','E200 MMC',0,9,5,30],
+  ['629','YX21 RYK','ADL','E200 MMC',0,9,5,41],
+  ['630','YX21 RYM','ADL','E200 MMC',0,9,5,41],
+  ['631','YX25 NYK','ADL','E200 MMC',0,9,5,40],
+  ['686','YX18 KYG','ADL','E200 Classic',0,9,5,39],
+  ['687','YX18 KYH','ADL','E200 Classic',0,9,5,39],
+  ['688','YX18 KYJ','ADL','E200 Classic',0,9,5,39],
+  ['689','YX18 KYK','ADL','E200 Classic',0,9,5,39],
+  ['690','YX18 KYN','ADL','E200 Classic',0,9,5,39],
+  ['691','YX18 KYO','ADL','E200 Classic',0,9,5,39],
+  ['692','YX18 KYP','ADL','E200 Classic',0,9,5,39],
+  ['693','YX18 KYR','ADL','E200 Classic',0,9,5,39],
+  ['694','YX18 KYS','ADL','E200 Classic',0,9,5,39],
+  ['695','YX18 KYT','ADL','E200 Classic',0,9,5,39],
+  ['696','YX18 KYU','ADL','E200 Classic',0,9,5,39],
+  ['697','YX18 KYV','ADL','E200 Classic',0,9,5,39],
+  ['701','YX21 RXA','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['702','YX21 RXB','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['703','YX21 RXC','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['704','YX21 RXD','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['705','YX21 RXF','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['706','YX21 RXG','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['707','YX21 RXH','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['708','YX21 RXJ','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['709','YX21 RXK','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['710','YX21 RXL','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['711','YX21 RXM','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['712','YX21 RXN','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['713','YX21 RXO','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['714','YX21 RXP','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['715','YX21 RXR','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['716','YX21 RXT','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['717','YX21 RXU','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['718','YX21 RXV','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['719','YX21 RXW','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['720','YX21 RXZ','ADL','E200 MMC Dual Door',0,10,2,27],
+  ['901','YX75 KXH','ADL','E200 MMC Dual Door',0,9,5,35],
+  ['902','YX75 KXJ','ADL','E200 MMC Dual Door',0,9,5,35],
+  ['903','YX75 KXK','ADL','E200 MMC Dual Door',0,9,5,35],
+  ['ECAR06','ML21 XZA','Nissan','Leaf Acenta',0,null,null,null],
+  ['ECAR07','ML21 XZE','Nissan','Leaf Acenta',0,null,null,null],
+  ['ECAR08','ML21 XZO','Nissan','Leaf Acenta',0,null,null,null],
+  ['ECAR09','ML21 XZT','Nissan','Leaf Acenta',0,null,null,null],
+  ['ECAR10','ML21 XZU','Nissan','Leaf Acenta',0,null,null,null],
+  ['TMB02','EJ22 KUR','Ford','Tourneo',0,null,null,null],
+  ['ENG01','DU21 GWD','Volkswagon','Crafter',0,null,null,null],
+];
+
+function classifyVehicleType(make, model){
+  if (/Streetdeck|E400/i.test(model)) return 'Double-Decker';
+  if (/Yutong|Tourismo|Leopard/i.test(make + ' ' + model)) return 'Coach';
+  if (/E200/i.test(model)) return 'Single-Decker';
+  if (/Minibus/i.test(model)) return 'Minibus';
+  return 'Other / Van';
+}
+
+function buildSeedVehicles(){
+  return FLEET_CSV_DATA.map(([fleet, reg, make, model, tachoFlag, hFt, hIn, pax]) => {
+    const heightMeters = (hFt != null) ? Number((((hFt * 12) + (hIn || 0)) * 0.0254).toFixed(2)) : null;
+    const isElectricCar = /Leaf/i.test(model);
+    return {
+      id: 'veh_' + fleet,
+      reg: reg.trim(),
+      fleet: String(fleet).trim(),
+      make,
+      model,
+      type: classifyVehicleType(make, model),
+      pax: pax != null ? pax : null,
+      status: 'in_service',
+      hasTacho: Boolean(tachoFlag),
+      hasAdblue: !isElectricCar,
+      heightMeters,
+      lastMileage: null,
+      lastSignedOffAt: null,
+      lastSignedOffBy: null,
+      activeSession: null,
+      assignedEngineerId: null,
+      assignedEngineerName: null,
+      assignedById: null,
+      assignedByName: null,
+      assignedAt: null,
+      assignmentNote: null,
+    };
+  });
+}
+
 function seed(){
   return {
+    fleetVersion: FLEET_VERSION,
     config:{ engineerBypassPin:'9999' },
     redListCleared:{},
     redListLog:[],
@@ -741,19 +1010,15 @@ function seed(){
       {id:'E104',name:'Alex Patel',role:'Workshop / VMU Mechanic',pin:''},
       {id:'E108',name:'Marcus Reid',role:'Yard & VMU Mechanic',pin:''},
     ],
-    vehicles:[
-      {id:'v1',reg:'YT24 ABC',fleet:'412',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:142310,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
-      {id:'v2',reg:'YT24 DEF',fleet:'418',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:98420,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
-      {id:'v3',reg:'YT23 GHI',fleet:'305',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.75,lastMileage:64120,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
-      {id:'v4',reg:'YT22 JKL',fleet:'291',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.42,lastMileage:215800,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
-      {id:'v5',reg:'YT24 MNO',fleet:'420',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.80,lastMileage:31050,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
-    ],
+    vehicles: buildSeedVehicles(),
     devices:[{id:'TAB-07',battery:84,pod:'North Pod A'},{id:'TAB-08',battery:62,pod:'North Pod A'}],
     checks:[], defects:[],
   };
 }
 
+let _lastFleetMigrated = false;
 function normalizeDB(raw){
+  _lastFleetMigrated = false;
   const base = seed();
   const data = raw && typeof raw === 'object' ? raw : base;
   data.config = Object.assign({}, base.config, data.config || {});
@@ -764,13 +1029,36 @@ function normalizeDB(raw){
   data.devices = Array.isArray(data.devices) && data.devices.length ? data.devices : base.devices;
   data.checks = Array.isArray(data.checks) ? data.checks : [];
   data.defects = Array.isArray(data.defects) ? data.defects : [];
+
+  // Auto-upgrade from the initial 5 placeholder demo vehicles (v1..v5) to the 209 real CSV vehicles
+  const isOldDemoFleet = (!data.fleetVersion || data.fleetVersion < FLEET_VERSION) &&
+    Array.isArray(data.vehicles) &&
+    data.vehicles.length <= 6 &&
+    data.vehicles.every(v => /^v[1-5]$/.test(v.id));
+
+  if (isOldDemoFleet) {
+    data.fleetVersion = FLEET_VERSION;
+    data.vehicles = base.vehicles;
+    data.checks = [];
+    data.defects = [];
+    data.redListCleared = {};
+    data.redListLog = [];
+    _lastFleetMigrated = true;
+    return data;
+  }
+
+  data.fleetVersion = FLEET_VERSION;
   data.vehicles = (Array.isArray(data.vehicles) && data.vehicles.length ? data.vehicles : base.vehicles).map(v => {
     const def = base.vehicles.find(b => b.id === v.id) || {};
     return Object.assign({
-      hasTacho: def.hasTacho !== undefined ? def.hasTacho : (v.type !== 'minibus'),
-      hasAdblue: def.hasAdblue !== undefined ? def.hasAdblue : (v.type !== 'minibus'),
-      heightMeters: def.heightMeters || (v.type === 'minibus' ? 2.75 : 4.38),
-      lastMileage: def.lastMileage || null,
+      make: def.make || '',
+      model: def.model || '',
+      pax: def.pax !== undefined ? def.pax : null,
+      type: def.type || v.type || 'Single-Decker',
+      hasTacho: def.hasTacho !== undefined ? def.hasTacho : Boolean(v.hasTacho),
+      hasAdblue: def.hasAdblue !== undefined ? def.hasAdblue : true,
+      heightMeters: def.heightMeters !== undefined ? def.heightMeters : (v.heightMeters !== undefined ? v.heightMeters : null),
+      lastMileage: def.lastMileage !== undefined ? def.lastMileage : null,
       lastSignedOffAt: null,
       lastSignedOffBy: null,
       activeSession: null,
@@ -892,14 +1180,61 @@ function logout(){
   saveLocalSession();
   renderPod();
 }
+function getFilteredDriverVehicles(){
+  const q = (vehSearch || '').trim().toLowerCase();
+  return DB.vehicles.filter(v => {
+    if (vehTypeFilter !== 'all' && v.type !== vehTypeFilter) return false;
+    if (!q) return true;
+    const hay = `${v.fleet} ${v.reg} ${v.make||''} ${v.model||''} ${v.type||''}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function setVehTypeFilter(t){
+  vehTypeFilter = t;
+  renderVehicleSelect();
+}
+
 function renderVehicleSelect(){
   if (!localSession){ renderPod(); return; }
   const d = DB.drivers.find(x=>x.id===localSession.driverId);
   if (!d){ logout(); return; }
   const activeVeh = DB.vehicles.find(v => v.activeSession && v.activeSession.driverId === d.id);
   document.getElementById('vehGreeting').textContent = 'Hi ' + d.name.split(' ')[0];
-  document.getElementById('vehSub').textContent = `${d.depot} depot · ${localSession.deviceId} · ${d.id}` + (activeVeh ? ` · Signed onto ${activeVeh.reg} (Bus ${activeVeh.fleet})` : '');
-  document.getElementById('simFleetGrid').innerHTML = DB.vehicles.map(v => {
+  document.getElementById('vehSub').textContent = `${d.depot} depot · ${localSession.deviceId} · ${d.id}` + (activeVeh ? ` · Signed onto ${activeVeh.reg} (Fleet ${activeVeh.fleet})` : '');
+
+  const searchEl = document.getElementById('vehSearchInput');
+  if (searchEl && searchEl.value !== vehSearch) searchEl.value = vehSearch;
+
+  const cats = ['all', 'Double-Decker', 'Single-Decker', 'Coach', 'Minibus', 'Other / Van'];
+  const chipsEl = document.getElementById('vehTypeChips');
+  if (chipsEl) {
+    chipsEl.innerHTML = cats.map(c => {
+      const count = c === 'all' ? DB.vehicles.length : DB.vehicles.filter(v=>v.type===c).length;
+      const label = c === 'all' ? 'All' : c;
+      return `<button type="button" class="chip ${vehTypeFilter===c?'active':''}" onclick="setVehTypeFilter('${c}')">${esc(label)} (${count})</button>`;
+    }).join('');
+  }
+  renderSimFleetGrid();
+}
+
+function renderSimFleetGrid(){
+  if (!localSession) return;
+  const d = DB.drivers.find(x=>x.id===localSession.driverId);
+  if (!d) return;
+  const filtered = getFilteredDriverVehicles();
+  const countEl = document.getElementById('vehCountNote');
+  if (countEl) {
+    countEl.textContent = filtered.length === DB.vehicles.length
+      ? `Showing all ${DB.vehicles.length} fleet vehicles`
+      : `Showing ${filtered.length} of ${DB.vehicles.length} vehicles`;
+  }
+  const grid = document.getElementById('simFleetGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No vehicles match your search.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(v => {
     let statusTag = '<span class="badge b-green">Available</span>';
     if (!['in_service','released'].includes(v.status)) {
       statusTag = `<span class="badge ${STATUS_BADGE[v.status]||'b-grey'}">${STATUS_LABEL[v.status]||v.status}</span>`;
@@ -912,9 +1247,14 @@ function renderVehicleSelect(){
       const hh = getHotHandoverEligibility(v);
       if (hh.eligible) statusTag = `<span class="badge b-blue">Hot (${hh.remainingMins}m left)</span>`;
     }
+    const modelMeta = [v.make, v.model].filter(Boolean).join(' ');
+    const htMeta = v.heightMeters != null ? (() => { const h = metersToFtIn(v.heightMeters); return `${h.ft}'${h.inches}"`; })() : 'No height';
     return `<button class="sim-veh-btn" onclick="scanSpecificVehicle('${v.id}')">
-      <div style="font-weight:700;font-size:13px">${esc(v.reg)}</div>
-      <div class="muted" style="font-size:11px;margin:2px 0 6px">Bus ${esc(v.fleet)} · ${v.hasTacho?'Tacho (km)':'Miles'}</div>
+      <div class="row" style="justify-content:space-between;align-items:baseline;gap:6px">
+        <span style="font-weight:700;font-size:13px">${esc(v.reg)}</span>
+        <span class="mono muted" style="font-size:11px">#${esc(v.fleet)}</span>
+      </div>
+      <div class="muted" style="font-size:11px;margin:2px 0 6px">${esc(modelMeta)} · ${v.hasTacho?'km':'miles'} · ${htMeta}</div>
       ${statusTag}
     </button>`;
   }).join('');
@@ -924,7 +1264,9 @@ function renderVehicleSelect(){
    QR SCAN & VEHICLE GATE
    ============================================================ */
 function scanVehicle(){
-  const v = DB.vehicles[scanIdx % DB.vehicles.length]; scanIdx++;
+  const pool = getFilteredDriverVehicles();
+  const list = pool.length ? pool : DB.vehicles;
+  const v = list[scanIdx % list.length]; scanIdx++;
   showScan(v);
 }
 function scanSpecificVehicle(vehicleId){
@@ -1254,11 +1596,40 @@ function renderShiftStart(){
   const d = activeShiftDraft; if (!d) return;
   const v = DB.vehicles.find(x=>x.id===d.vehicleId);
   const unit = getMileageUnit(v);
+  const requiresHeight = v.heightMeters != null;
   const badge = document.getElementById('shiftStartKindBadge');
   badge.textContent = d.mode === 'hot_handover' ? '⚡ Hot Handover' : '📋 Full Walkaround Check';
   badge.className = 'badge ' + (d.mode === 'hot_handover' ? 'b-blue' : 'b-green');
-  document.getElementById('shiftStartTitle').textContent = `${v.reg} · Bus ${v.fleet}`;
-  document.getElementById('shiftStartSub').textContent = `${v.type} · ${v.hasTacho ? 'Tachograph fitted (auto km)' : 'Non-tachograph (auto miles)'}`;
+  document.getElementById('shiftStartTitle').textContent = `${v.reg} · Fleet ${v.fleet}`;
+  const modelMeta = [v.make, v.model].filter(Boolean).join(' ');
+  const paxMeta = v.pax ? ` · ${v.pax} pax` : '';
+  document.getElementById('shiftStartSub').textContent = `${modelMeta ? modelMeta+' ('+v.type+')' : v.type}${paxMeta} · ${v.hasTacho ? 'Tachograph fitted (auto km)' : 'Non-tachograph (auto miles)'}`;
+
+  const heightSection = requiresHeight ? `
+      <div class="row" style="justify-content:space-between;margin-top:16px">
+        <label class="fl" style="margin:0">Vehicle Height (manual verification)</label>
+        <div class="unit-toggle">
+          <button type="button" class="unit-btn ${d.heightUnit==='m'?'active':''}" onclick="setShiftHeightUnit('m')">Metres (m)</button>
+          <button type="button" class="unit-btn ${d.heightUnit==='ft'?'active':''}" onclick="setShiftHeightUnit('ft')">Feet &amp; Inches</button>
+        </div>
+      </div>
+
+      ${d.heightUnit === 'm'
+        ? `<div style="margin-top:8px"><input type="number" step="0.01" inputmode="decimal" id="ssHeightM" value="${esc(d.heightM)}" placeholder="e.g. 4.42" oninput="activeShiftDraft.heightM=this.value;checkShiftHeightBlock()" /></div>`
+        : `<div class="grid-2" style="margin-top:8px">
+             <div><input type="number" inputmode="numeric" id="ssHeightFt" value="${esc(d.heightFt)}" placeholder="Feet (e.g. 14)" oninput="activeShiftDraft.heightFt=this.value;checkShiftHeightBlock()" /></div>
+             <div><input type="number" step="0.5" inputmode="decimal" id="ssHeightIn" value="${esc(d.heightIn)}" placeholder="Inches (e.g. 6)" oninput="activeShiftDraft.heightIn=this.value;checkShiftHeightBlock()" /></div>
+           </div>`}
+      <div class="muted" style="font-size:12px;margin-top:6px">Check the cab height sticker / vehicle plate and enter the exact height.</div>
+
+      <div id="heightBlockBox" class="card danger-card" style="display:none;margin-top:14px;margin-bottom:0;padding:12px 14px">
+        <div style="font-weight:700;color:#fca5a5">⛔ Incorrect vehicle height</div>
+        <div id="heightBlockMsg" class="muted" style="font-size:13px;margin-top:4px;color:#fecaca"></div>
+      </div>` : `
+      <div class="card" style="margin-top:16px;margin-bottom:0;padding:12px 14px;background:var(--panel2)">
+        <div style="font-weight:700;font-size:13px">Vehicle Height — Not Applicable (N/A)</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">No PSV bridge-height sticker check is required for this vehicle (${esc(modelMeta || v.type)}).</div>
+      </div>`;
 
   document.getElementById('shiftStartBody').innerHTML = `
     <div class="card" style="margin-top:14px">
@@ -1272,26 +1643,7 @@ function renderShiftStart(){
       <label class="fl">Duty Number</label>
       <input type="text" id="ssDuty" value="${esc(d.dutyNumber)}" placeholder="e.g. 104A" oninput="activeShiftDraft.dutyNumber=this.value" />
 
-      <div class="row" style="justify-content:space-between;margin-top:16px">
-        <label class="fl" style="margin:0">Vehicle Height (manual verification)</label>
-        <div class="unit-toggle">
-          <button type="button" class="unit-btn ${d.heightUnit==='m'?'active':''}" onclick="setShiftHeightUnit('m')">Metres (m)</button>
-          <button type="button" class="unit-btn ${d.heightUnit==='ft'?'active':''}" onclick="setShiftHeightUnit('ft')">Feet &amp; Inches</button>
-        </div>
-      </div>
-
-      ${d.heightUnit === 'm'
-        ? `<div style="margin-top:8px"><input type="number" step="0.01" inputmode="decimal" id="ssHeightM" value="${esc(d.heightM)}" placeholder="e.g. 4.38" oninput="activeShiftDraft.heightM=this.value;checkShiftHeightBlock()" /></div>`
-        : `<div class="grid-2" style="margin-top:8px">
-             <div><input type="number" inputmode="numeric" id="ssHeightFt" value="${esc(d.heightFt)}" placeholder="Feet (e.g. 14)" oninput="activeShiftDraft.heightFt=this.value;checkShiftHeightBlock()" /></div>
-             <div><input type="number" step="0.5" inputmode="decimal" id="ssHeightIn" value="${esc(d.heightIn)}" placeholder="Inches (e.g. 4)" oninput="activeShiftDraft.heightIn=this.value;checkShiftHeightBlock()" /></div>
-           </div>`}
-      <div class="muted" style="font-size:12px;margin-top:6px">Check the cab height sticker / vehicle plate and enter the exact height.</div>
-
-      <div id="heightBlockBox" class="card danger-card" style="display:none;margin-top:14px;margin-bottom:0;padding:12px 14px">
-        <div style="font-weight:700;color:#fca5a5">⛔ Incorrect vehicle height</div>
-        <div id="heightBlockMsg" class="muted" style="font-size:13px;margin-top:4px;color:#fecaca"></div>
-      </div>
+      ${heightSection}
       <div id="shiftStartErr" class="form-err"></div>
     </div>
     <button class="btn" id="shiftStartContinueBtn" style="width:100%;padding:16px;font-size:16px" onclick="proceedFromShiftStart()">
@@ -1316,15 +1668,21 @@ function parseShiftHeight(d){
   const inches = d.heightIn === '' ? 0 : parseFloat(d.heightIn);
   if (isNaN(ft) || ft < 5 || ft > 20 || isNaN(inches) || inches < 0 || inches >= 12) return null;
   const meters = (ft * 12 + inches) * 0.0254;
-  return { meters, display: `${ft}ft ${inches}in (${meters.toFixed(2)}m)`, unit: 'ft' };
+  return { meters, display: `${ft}' ${inches}" (${meters.toFixed(2)}m)`, unit: 'ft' };
 }
 
 function checkShiftHeightBlock(){
   const box = document.getElementById('heightBlockBox');
   const msg = document.getElementById('heightBlockMsg');
   const btn = document.getElementById('shiftStartContinueBtn');
-  if (!box || !activeShiftDraft) return null;
+  if (!activeShiftDraft) return null;
   const v = DB.vehicles.find(x=>x.id===activeShiftDraft.vehicleId);
+  if (!v || v.heightMeters == null) {
+    if (box) box.style.display = 'none';
+    if (btn) btn.disabled = false;
+    return null;
+  }
+  if (!box) return null;
   const parsed = parseShiftHeight(activeShiftDraft);
   if (!parsed) {
     box.style.display = 'none';
@@ -1359,27 +1717,30 @@ function proceedFromShiftStart(){
     errEl.classList.add('show');
     return;
   }
-  const parsed = parseShiftHeight(d);
-  if (!parsed) {
-    errEl.textContent = d.heightUnit === 'm'
-      ? 'Please enter a valid vehicle height in metres (e.g. 4.38).'
-      : 'Please enter a valid vehicle height in feet (5–20) and inches (0–11).';
-    errEl.classList.add('show');
-    return;
-  }
-  const mismatch = Math.abs(parsed.meters - v.heightMeters) > HEIGHT_TOLERANCE_M;
-  if (mismatch) {
-    checkShiftHeightBlock();
-    errEl.textContent = 'Cannot continue until the correct vehicle height is entered.';
-    errEl.classList.add('show');
-    return;
+  let parsed = { meters: null, display: 'N/A' };
+  if (v.heightMeters != null) {
+    parsed = parseShiftHeight(d);
+    if (!parsed) {
+      errEl.textContent = d.heightUnit === 'm'
+        ? 'Please enter a valid vehicle height in metres (e.g. 4.42).'
+        : 'Please enter a valid vehicle height in feet (5–20) and inches (0–11).';
+      errEl.classList.add('show');
+      return;
+    }
+    const mismatch = Math.abs(parsed.meters - v.heightMeters) > HEIGHT_TOLERANCE_M;
+    if (mismatch) {
+      checkShiftHeightBlock();
+      errEl.textContent = 'Cannot continue until the correct vehicle height is entered.';
+      errEl.classList.add('show');
+      return;
+    }
   }
   const telemetry = {
     mileage: mileageNum,
     mileageUnit: getMileageUnit(v),
     dutyNumber: d.dutyNumber.trim(),
     enteredHeight: parsed.display,
-    enteredHeightMeters: Number(parsed.meters.toFixed(2)),
+    enteredHeightMeters: parsed.meters != null ? Number(parsed.meters.toFixed(2)) : null,
     expectedHeightMeters: v.heightMeters,
     heightMismatch: false,
   };
@@ -1909,13 +2270,13 @@ function validateMultiDefectSelection(selectedMap){
    ============================================================ */
 function startCheck(vehicleId, telemetry){
   const v = DB.vehicles.find(x=>x.id===vehicleId);
-  const items = TEMPLATES[v.type];
+  const items = getChecklistTemplate(v);
   activeCheck = {
     checkId: uid(), driverId: localSession.driverId, vehicleId, vehicleReg: v.reg, deviceId: localSession.deviceId,
     templateVersion: TEMPLATE_VERSION, startedAt: nowISO(), items, idx: 0, responses: {}, editingFromSummary: false,
     telemetry: telemetry || { mileage: v.lastMileage || 0, mileageUnit: getMileageUnit(v), dutyNumber: '—', enteredHeight: formatHeightDisplay(v.heightMeters), heightMismatch: false },
   };
-  document.getElementById('checkVehicle').textContent = `${v.reg} · Bus ${v.fleet} · Duty ${activeCheck.telemetry.dutyNumber}`;
+  document.getElementById('checkVehicle').textContent = `${v.reg} · Fleet ${v.fleet} · Duty ${activeCheck.telemetry.dutyNumber}`;
   renderCheckItem(); showScreen('check');
 }
 
@@ -2366,24 +2727,40 @@ function renderMgrKpis(){
 }
 
 function mgrVehicles(){
-  const redItems = getRedListItems();
-  const filterTabs = `
-    <div class="tabs" style="margin-bottom:14px">
+  const controls = `
+    <div class="tabs" style="margin-bottom:10px">
       <button class="tab ${mgrFilter==='all'?'active':''}" onclick="setMgrFilter('all')">All (${DB.vehicles.length})</button>
       <button class="tab ${mgrFilter==='attention'?'active':''}" onclick="setMgrFilter('attention')">Held / VOR (${DB.vehicles.filter(v=>['vor','held','attending_yard','move_to_vmu'].includes(v.status)).length})</button>
       <button class="tab ${mgrFilter==='signed_on'?'active':''}" onclick="setMgrFilter('signed_on')">Signed on (${DB.vehicles.filter(v=>v.activeSession).length})</button>
       <button class="tab ${mgrFilter==='in_service'?'active':''}" onclick="setMgrFilter('in_service')">In service (${DB.vehicles.filter(v=>['in_service','released'].includes(v.status)).length})</button>
-    </div>`;
+    </div>
+    <div style="margin-bottom:14px">
+      <input type="text" id="mgrVehSearchInput" value="${esc(mgrVehSearch)}" placeholder="Search fleet #, reg plate, make or model…" oninput="mgrVehSearch=this.value;updateMgrVehicleList()" />
+    </div>
+    <div id="mgrVehicleList">${buildMgrVehicleListHtml()}</div>`;
+  return controls;
+}
 
+function updateMgrVehicleList(){
+  const el = document.getElementById('mgrVehicleList');
+  if (el) el.innerHTML = buildMgrVehicleListHtml();
+}
+
+function buildMgrVehicleListHtml(){
+  const redItems = getRedListItems();
+  const q = (mgrVehSearch || '').trim().toLowerCase();
   let list = [...DB.vehicles];
   if (mgrFilter === 'attention') list = list.filter(v => ['vor','held','attending_yard','move_to_vmu'].includes(v.status));
   if (mgrFilter === 'signed_on') list = list.filter(v => !!v.activeSession);
   if (mgrFilter === 'in_service') list = list.filter(v => ['in_service','released'].includes(v.status));
+  if (q) {
+    list = list.filter(v => `${v.fleet} ${v.reg} ${v.make||''} ${v.model||''} ${v.type||''}`.toLowerCase().includes(q));
+  }
   list.sort((a,b)=>(STATUS_PRIORITY[a.status]||9) - (STATUS_PRIORITY[b.status]||9));
 
-  if (!list.length) return filterTabs + '<div class="empty">No vehicles match this filter.</div>';
+  if (!list.length) return '<div class="empty">No vehicles match this filter.</div>';
 
-  return filterTabs + list.map(v=>{
+  return list.map(v=>{
     const last = DB.checks.filter(c=>c.vehicleId===v.id).sort((a,b)=>a.submittedAt<b.submittedAt?1:-1)[0];
     const openList = DB.defects.filter(d=>d.vehicleId===v.id && d.status==='REPORTED');
     const openCount = openList.length;
@@ -2402,11 +2779,18 @@ function mgrVehicles(){
       ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px">
           ${openList.map(d=>`<div style="margin-top:3px"><span style="color:#fca5a5;font-weight:600">${esc(d.itemCat)}:</span> <span class="muted">${esc(d.description)}</span></div>`).join('')}
         </div>` : '';
+    const specMeta = [
+      [v.make, v.model].filter(Boolean).join(' ') || v.type,
+      v.pax ? `${v.pax} pax` : '',
+      `Height ${formatHeightDisplay(v.heightMeters)}`,
+      v.hasTacho ? 'Tacho (km)' : 'Miles',
+      v.lastMileage != null ? `${Number(v.lastMileage).toLocaleString()} ${getMileageUnit(v)}` : '',
+    ].filter(Boolean).join(' · ');
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div>
-          <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Bus ${esc(v.fleet)}</span></div>
-          <div class="muted" style="font-size:13px">${esc(v.type)} · Height ${esc(formatHeightDisplay(v.heightMeters))} · ${v.hasTacho?'Tacho (km)':'Miles'}${v.lastMileage!=null?` · ${Number(v.lastMileage).toLocaleString()} ${getMileageUnit(v)}`:''}</div>
+          <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Fleet ${esc(v.fleet)}</span></div>
+          <div class="muted" style="font-size:13px">${esc(specMeta)}</div>
           <div class="muted" style="font-size:12px;margin-top:2px">Last activity: ${last?fmt(last.submittedAt):'—'}${v.lastSignedOffAt?` · Signed off ${timeAgo(v.lastSignedOffAt)}`:''}${v.assignedEngineerName?` · Assigned to <b>${esc(v.assignedEngineerName)}</b>${v.assignedByName?` by ${esc(v.assignedByName)}`:''}`:''}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
@@ -2534,7 +2918,7 @@ function checkKindLabel(k){
 }
 
 function mgrTimeline(){
-  const opts = DB.vehicles.map(v=>`<option value="${v.id}" ${window._tlVehicle===v.id?'selected':''}>${esc(v.reg)} · Bus ${esc(v.fleet)}</option>`).join('');
+  const opts = DB.vehicles.map(v=>`<option value="${v.id}" ${window._tlVehicle===v.id?'selected':''}>Fleet ${esc(v.fleet)} · ${esc(v.reg)}${v.make?` (${esc(v.make)} ${esc(v.model||'')})`:''}</option>`).join('');
   const sel = window._tlVehicle || DB.vehicles[0].id;
   const events = [];
   DB.checks.filter(c=>c.vehicleId===sel).forEach(c=>{
@@ -3562,6 +3946,10 @@ async function loadDB() {
     if (docSnap.exists()) {
       DB = normalizeDB(docSnap.data());
       try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
+      if (_lastFleetMigrated) {
+        _lastFleetMigrated = false;
+        setDoc(dbDocRef, DB).catch(e=>console.error("Fleet migration save error:", e));
+      }
     } else {
       DB = loadLocalDB();
       setDoc(dbDocRef, DB).catch(e=>console.error("Init save error:", e));
