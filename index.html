@@ -367,6 +367,35 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
 .kpi-box.active{border-color:var(--accent);background:#14233a;box-shadow:0 0 0 1px #38bdf833}
 .kpi-num{font-size:22px; font-weight:700; line-height:1}
 .kpi-label{font-size:10px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-top:6px}
+.unit-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;
+  background:#0c2437;border:1px solid #1e4b6e;color:#7dd3fc;font-size:11px;font-weight:700;
+}
+.where-fitted{font-size:11px;color:var(--muted);font-style:italic;margin-top:4px;line-height:1.35}
+.legal-card{
+  background:linear-gradient(160deg,#14233a,#0d1727);
+  border:1.5px solid #2b4a63;border-radius:16px;padding:22px;margin:16px 0;
+}
+.legal-quote{font-size:16px;line-height:1.6;color:var(--text);font-weight:500;margin:10px 0 0}
+.eng-profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+.eng-profile-btn{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;
+  text-align:left;cursor:pointer;color:var(--text);font-family:inherit;transition:.12s;
+}
+.eng-profile-btn:hover{border-color:#3b5278;background:var(--panel2)}
+.eng-profile-btn:active{transform:scale(.98)}
+.confirm-overlay{
+  position:fixed;inset:0;background:#000000cc;z-index:250;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.confirm-overlay.active{display:flex}
+.confirm-box{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:22px;width:100%;max-width:420px;box-shadow:0 20px 60px #000000aa;
+}
+.assign-box{
+  margin-top:12px;padding:14px;border-radius:12px;background:var(--panel2);border:1px solid #2b4a63;
+}
 @media (max-width:640px){
   .kpi-strip{grid-template-columns:repeat(2,1fr)}
   .grid-2{grid-template-columns:1fr}
@@ -381,7 +410,7 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
   <div class="pill driver" onclick="goToDriverView()">👤 Driver</div>
   <div class="pill on" id="netPill" onclick="toggleNet()"><span class="dot"></span><span id="netText">Online</span></div>
   <div class="pill" id="queuePill" onclick="showQueue()">Queue <b id="queueCount">0</b></div>
-  <div class="pill" onclick="openEngineer()">🔧 Engineer</div>
+  <div class="pill" id="engPill" onclick="openEngineer()">🔧 Engineer</div>
   <div class="pill" onclick="openManager()">Manager</div>
 </div>
 
@@ -431,6 +460,18 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
       <button class="btn ghost small" onclick="cancelShiftStart()">Cancel</button>
     </div>
     <div id="shiftStartBody"></div>
+  </section>
+
+  <section class="screen" id="screen-legal">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div class="badge b-amber">Legal Declaration</div>
+        <h1 id="legalTitle" style="margin-top:8px">Before You Begin</h1>
+        <p class="sub" id="legalSub" style="margin-bottom:0"></p>
+      </div>
+      <button class="btn ghost small" onclick="backToShiftStartFromLegal()">Back</button>
+    </div>
+    <div id="legalBody"></div>
   </section>
 
   <section class="screen" id="screen-hot-handover">
@@ -506,10 +547,7 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
   </section>
 
   <section class="screen" id="screen-engineer">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h1>Engineer Console</h1><p class="sub">Release authority, Red List &amp; shift overrides · 24/7</p></div>
-      <button class="btn ghost small" onclick="backToPod()">Back to pod</button>
-    </div>
+    <div id="engineerHeader"></div>
     <div class="tabs" id="engFilterTabs"></div>
     <div id="engineerBody"></div>
   </section>
@@ -517,6 +555,7 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
 
 <div class="scan-overlay" id="scanOverlay"></div>
 <div class="photo-overlay" id="photoOverlay" onclick="closePhoto(event)"></div>
+<div class="confirm-overlay" id="confirmOverlay" onclick="closeConfirmModal()"></div>
 <div class="report-overlay" id="reportOverlay">
   <div class="report-bar">
     <div style="font-weight:700;font-size:14px">Operations Report</div>
@@ -535,12 +574,14 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
    ============================================================ */
 const LS_KEY = 'walkaround_v4';
 const LOCAL_SESSION_KEY = 'walkaround_local_session_v4';
+const LOCAL_ENG_SESSION_KEY = 'walkaround_eng_session_v4';
 const OPS_PHONE = '0800 123 4567';
 const OPS_PHONE_TEL = '08001234567';
 const HOT_HANDOVER_MINS = 30;
 const HOT_HANDOVER_MS = HOT_HANDOVER_MINS * 60 * 1000;
 const HEIGHT_TOLERANCE_M = 0.05;
 const RED_LIST_THRESHOLD = 3;
+const LEGAL_DECLARATION_TEXT = 'Drivers must check that their vehicle is fit for service. Please complete the checklist and record any defects before taking it out of the depot. Drivers must report all defects to Operations. This is a legal document and can be used in a court of law.';
 
 const STATUS_BADGE = { in_service:'b-green', held:'b-amber', move_to_vmu:'b-blue', attending_yard:'b-amber', vor:'b-red', released:'b-green' };
 const STATUS_LABEL = { in_service:'In service', held:'Held', move_to_vmu:'Move to VMU', attending_yard:'Engineers attending', vor:'VOR', released:'In service' };
@@ -597,6 +638,10 @@ function durationBetween(from,to){
 }
 function timeAgo(ts){ if(!ts) return ''; return durationBetween(ts, null)+' ago'; }
 function getMileageUnit(v){ return v && v.hasTacho ? 'km' : 'miles'; }
+function getMileageBadgeHtml(v){
+  const isKm = v && v.hasTacho;
+  return `<span class="unit-pill">📏 Auto Unit: ${isKm ? 'Kilometres (km) · Tacho' : 'Miles (miles) · Non-Tacho'}</span>`;
+}
 function metersToFtIn(m){
   const totalIn = Math.round(m / 0.0254);
   return { ft: Math.floor(totalIn / 12), inches: totalIn % 12 };
@@ -658,7 +703,9 @@ function getReleasedTodayRecords(){
    ============================================================ */
 let DB = null;
 let localSession = null;
+let localEngSession = null;
 let activeShiftDraft = null;
+let pendingLegalCheck = null;
 let activeCheck = null;
 let activeHotHandover = null;
 let activeSignoff = null;
@@ -667,6 +714,8 @@ let mgrTab = 'vehicles';
 let mgrFilter = 'all';
 let mgrDefectFilter = 'all';
 let engFilter = 'all';
+let engSignInTargetId = null;
+let engActionDraft = {};
 let scanIdx = 0;
 let waitingCheckId = null;
 let lastSubmittedId = null;
@@ -686,12 +735,18 @@ function seed(){
       {id:'D2210',name:'Priya Shah',depot:'North'},
       {id:'D8890',name:'Tom Reilly',depot:'North'},
     ],
+    engineers:[
+      {id:'E201',name:'Sarah Jenkins',role:'Desk / Lead Engineer',pin:''},
+      {id:'E205',name:'Claire Hughes',role:'Duty Engineer',pin:''},
+      {id:'E104',name:'Alex Patel',role:'Workshop / VMU Mechanic',pin:''},
+      {id:'E108',name:'Marcus Reid',role:'Yard & VMU Mechanic',pin:''},
+    ],
     vehicles:[
-      {id:'v1',reg:'YT24 ABC',fleet:'412',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:142310,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
-      {id:'v2',reg:'YT24 DEF',fleet:'418',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:98420,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
-      {id:'v3',reg:'YT23 GHI',fleet:'305',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.75,lastMileage:64120,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
-      {id:'v4',reg:'YT22 JKL',fleet:'291',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.42,lastMileage:215800,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
-      {id:'v5',reg:'YT24 MNO',fleet:'420',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.80,lastMileage:31050,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null},
+      {id:'v1',reg:'YT24 ABC',fleet:'412',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:142310,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
+      {id:'v2',reg:'YT24 DEF',fleet:'418',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.38,lastMileage:98420,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
+      {id:'v3',reg:'YT23 GHI',fleet:'305',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.75,lastMileage:64120,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
+      {id:'v4',reg:'YT22 JKL',fleet:'291',type:'double-decker',status:'in_service',hasTacho:true,hasAdblue:true,heightMeters:4.42,lastMileage:215800,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
+      {id:'v5',reg:'YT24 MNO',fleet:'420',type:'minibus',status:'in_service',hasTacho:false,hasAdblue:false,heightMeters:2.80,lastMileage:31050,lastSignedOffAt:null,lastSignedOffBy:null,activeSession:null,assignedEngineerId:null,assignedEngineerName:null,assignedById:null,assignedByName:null,assignedAt:null,assignmentNote:null},
     ],
     devices:[{id:'TAB-07',battery:84,pod:'North Pod A'},{id:'TAB-08',battery:62,pod:'North Pod A'}],
     checks:[], defects:[],
@@ -705,6 +760,7 @@ function normalizeDB(raw){
   data.redListCleared = data.redListCleared && typeof data.redListCleared === 'object' ? data.redListCleared : {};
   data.redListLog = Array.isArray(data.redListLog) ? data.redListLog : [];
   data.drivers = Array.isArray(data.drivers) && data.drivers.length ? data.drivers : base.drivers;
+  data.engineers = Array.isArray(data.engineers) && data.engineers.length ? data.engineers : base.engineers;
   data.devices = Array.isArray(data.devices) && data.devices.length ? data.devices : base.devices;
   data.checks = Array.isArray(data.checks) ? data.checks : [];
   data.defects = Array.isArray(data.defects) ? data.defects : [];
@@ -718,6 +774,12 @@ function normalizeDB(raw){
       lastSignedOffAt: null,
       lastSignedOffBy: null,
       activeSession: null,
+      assignedEngineerId: null,
+      assignedEngineerName: null,
+      assignedById: null,
+      assignedByName: null,
+      assignedAt: null,
+      assignmentNote: null,
     }, v);
   });
   return data;
@@ -735,6 +797,26 @@ function saveLocalSession(){
     else localStorage.removeItem(LOCAL_SESSION_KEY);
   } catch(e){}
 }
+function loadLocalEngSession(){
+  try {
+    const s = localStorage.getItem(LOCAL_ENG_SESSION_KEY);
+    return s ? JSON.parse(s) : null;
+  } catch(e){ return null; }
+}
+function saveLocalEngSession(){
+  try {
+    if (localEngSession) localStorage.setItem(LOCAL_ENG_SESSION_KEY, JSON.stringify(localEngSession));
+    else localStorage.removeItem(LOCAL_ENG_SESSION_KEY);
+  } catch(e){}
+}
+function currentEngineer(){
+  if (!localEngSession || !DB || !DB.engineers) return null;
+  return DB.engineers.find(e => e.id === localEngSession.engineerId) || null;
+}
+function engActorLabel(eng){
+  if (!eng) return 'Engineer';
+  return `${eng.name} (${eng.id})`;
+}
 
 /* ============================================================
    NAV
@@ -743,7 +825,7 @@ function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
   document.querySelector('main').scrollTop = 0;
-  if (['pod','vehicle','shift-start','hot-handover','signoff','check','summary','stop','waiting','done'].includes(name)) {
+  if (['pod','vehicle','shift-start','legal','hot-handover','signoff','check','summary','stop','waiting','done'].includes(name)) {
     lastDriverScreen = name;
   }
 }
@@ -751,6 +833,12 @@ function updateTopbar(){
   document.getElementById('netPill').className = 'pill ' + (online?'on':'off');
   document.getElementById('netText').textContent = online ? 'Online' : 'Offline';
   document.getElementById('queueCount').textContent = DB.checks.filter(c=>!c.synced).length;
+  const eng = currentEngineer();
+  const engPill = document.getElementById('engPill');
+  if (engPill) {
+    engPill.textContent = eng ? `🔧 ${eng.name.split(' ')[0]}` : '🔧 Engineer';
+    engPill.className = 'pill' + (eng ? ' driver' : '');
+  }
   const op = document.getElementById('offlinePill');
   if (op) op.style.display = online ? 'none' : 'inline-flex';
   const hhop = document.getElementById('hhOfflinePill');
@@ -759,6 +847,7 @@ function updateTopbar(){
 function goToDriverView(){
   switch(lastDriverScreen){
     case 'shift-start': if(activeShiftDraft){ renderShiftStart(); showScreen('shift-start'); } else goFallbackDriver(); break;
+    case 'legal': if(pendingLegalCheck){ renderLegalScreen(); showScreen('legal'); } else goFallbackDriver(); break;
     case 'hot-handover': if(activeHotHandover){ renderHotHandover(); showScreen('hot-handover'); } else goFallbackDriver(); break;
     case 'signoff': if(activeSignoff){ renderSignoff(); showScreen('signoff'); } else goFallbackDriver(); break;
     case 'check': if(activeCheck){ if(activeCheck.idx>=activeCheck.items.length) renderSummary(); else {renderCheckItem(); showScreen('check');} } else goFallbackDriver(); break;
@@ -1169,13 +1258,16 @@ function renderShiftStart(){
   badge.textContent = d.mode === 'hot_handover' ? '⚡ Hot Handover' : '📋 Full Walkaround Check';
   badge.className = 'badge ' + (d.mode === 'hot_handover' ? 'b-blue' : 'b-green');
   document.getElementById('shiftStartTitle').textContent = `${v.reg} · Bus ${v.fleet}`;
-  document.getElementById('shiftStartSub').textContent = `${v.type} · ${v.hasTacho ? 'Tachograph fitted (enter km)' : 'No tachograph (enter miles)'}`;
+  document.getElementById('shiftStartSub').textContent = `${v.type} · ${v.hasTacho ? 'Tachograph fitted (auto km)' : 'Non-tachograph (auto miles)'}`;
 
   document.getElementById('shiftStartBody').innerHTML = `
     <div class="card" style="margin-top:14px">
-      <label class="fl" style="margin-top:0">Start Mileage (${unit})</label>
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+        <label class="fl" style="margin:0">Start Mileage (${unit})</label>
+        ${getMileageBadgeHtml(v)}
+      </div>
       <input type="number" inputmode="decimal" id="ssMileage" value="${esc(d.mileage)}" placeholder="Enter odometer in ${unit}" oninput="activeShiftDraft.mileage=this.value" />
-      ${v.lastMileage != null ? `<div class="muted" style="font-size:12px;margin-top:6px">Last recorded mileage: <b>${Number(v.lastMileage).toLocaleString()} ${unit}</b></div>` : ''}
+      <div class="muted" style="font-size:12px;margin-top:6px">Unit (${unit}) is set automatically from this vehicle's configuration.${v.lastMileage != null ? ` Last recorded: <b>${Number(v.lastMileage).toLocaleString()} ${unit}</b>` : ''}</div>
 
       <label class="fl">Duty Number</label>
       <input type="text" id="ssDuty" value="${esc(d.dutyNumber)}" placeholder="e.g. 104A" oninput="activeShiftDraft.dutyNumber=this.value" />
@@ -1292,15 +1384,69 @@ function proceedFromShiftStart(){
     heightMismatch: false,
   };
   const mode = d.mode;
+  pendingLegalCheck = { vehicleId: v.id, mode, telemetry };
   activeShiftDraft = null;
-  if (mode === 'hot_handover') startHotHandover(v.id, telemetry);
-  else startCheck(v.id, telemetry);
+  renderLegalScreen();
+  showScreen('legal');
 }
 
 function cancelShiftStart(){
   activeShiftDraft = null;
   renderVehicleSelect();
   showScreen('vehicle');
+}
+
+/* ============================================================
+   LEGAL DECLARATION SCREEN (FULL CHECK & HOT HANDOVER)
+   ============================================================ */
+function renderLegalScreen(){
+  const p = pendingLegalCheck; if (!p) return;
+  const v = DB.vehicles.find(x=>x.id===p.vehicleId);
+  const d = DB.drivers.find(x=>x.id===localSession.driverId);
+  const modeLabel = p.mode === 'hot_handover' ? 'Hot Handover' : 'Full Walkaround Check';
+  document.getElementById('legalTitle').textContent = `${v.reg} · Bus ${v.fleet}`;
+  document.getElementById('legalSub').textContent = `${modeLabel} · ${d ? d.name : localSession.driverId} · Duty ${p.telemetry.dutyNumber}`;
+  document.getElementById('legalBody').innerHTML = `
+    <div class="legal-card">
+      <div class="badge b-amber">Driver Safety &amp; Legal Statement</div>
+      <p class="legal-quote">${esc(LEGAL_DECLARATION_TEXT)}</p>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:16px">Are you happy to proceed?</div>
+      <div class="muted" style="font-size:13px;margin-top:4px">Confirming logs your legal declaration acceptance on this inspection record.</div>
+      <div class="action-row" style="margin-top:16px">
+        <button class="btn success" style="flex:1;padding:15px" onclick="acceptLegalAndStart()">✓ Yes, I Accept — Proceed</button>
+        <button class="btn ghost" style="padding:15px" onclick="backToShiftStartFromLegal()">No — Go Back</button>
+      </div>
+    </div>`;
+}
+
+function acceptLegalAndStart(){
+  const p = pendingLegalCheck; if (!p) return;
+  p.telemetry.legalDeclarationAcceptedAt = nowISO();
+  const { vehicleId, mode, telemetry } = p;
+  pendingLegalCheck = null;
+  if (mode === 'hot_handover') startHotHandover(vehicleId, telemetry);
+  else startCheck(vehicleId, telemetry);
+}
+
+function backToShiftStartFromLegal(){
+  const p = pendingLegalCheck;
+  if (!p){ renderVehicleSelect(); showScreen('vehicle'); return; }
+  const t = p.telemetry;
+  activeShiftDraft = {
+    vehicleId: p.vehicleId,
+    mode: p.mode,
+    mileage: t.mileage != null ? String(t.mileage) : '',
+    dutyNumber: t.dutyNumber || '',
+    heightUnit: 'm',
+    heightM: t.enteredHeightMeters != null ? String(t.enteredHeightMeters) : '',
+    heightFt: '',
+    heightIn: '',
+  };
+  pendingLegalCheck = null;
+  renderShiftStart();
+  showScreen('shift-start');
 }
 
 /* ============================================================
@@ -1365,7 +1511,11 @@ function hotHandoverNoDefect(){
   const submittedAt = nowISO();
   const t = hh.telemetry;
 
-  const events = [{type:'HOT_HANDOVER', actor:hh.driverId, ts:submittedAt, note:`Defect-free hot handover (Duty ${t.dutyNumber}, ${t.mileage} ${t.mileageUnit})`}];
+  const events = [];
+  if (t.legalDeclarationAcceptedAt) {
+    events.push({type:'LEGAL_DECLARATION_ACCEPTED', actor:hh.driverId, ts:t.legalDeclarationAcceptedAt, note:'Driver accepted legal fitness declaration'});
+  }
+  events.push({type:'HOT_HANDOVER', actor:hh.driverId, ts:submittedAt, note:`Defect-free hot handover (Duty ${t.dutyNumber}, ${t.mileage} ${t.mileageUnit})`});
 
   const check = {
     id: hh.checkId,
@@ -1376,6 +1526,7 @@ function hotHandoverNoDefect(){
     deviceId: hh.deviceId,
     templateVersion: TEMPLATE_VERSION,
     startedAt: hh.startedAt,
+    legalDeclarationAcceptedAt: t.legalDeclarationAcceptedAt || submittedAt,
     submittedAt,
     durationMins: Math.max(1, Math.round((new Date(submittedAt) - new Date(hh.startedAt))/60000)),
     dutyNumber: t.dutyNumber,
@@ -1426,7 +1577,11 @@ function submitHotHandoverDefects(){
   const v = DB.vehicles.find(x=>x.id===hh.vehicleId);
   const submittedAt = nowISO();
   const t = hh.telemetry;
-  const events = [{type:'HOT_HANDOVER', actor:hh.driverId, ts:submittedAt, note:`${validated.items.length} defect(s) found during hot handover`}];
+  const events = [];
+  if (t.legalDeclarationAcceptedAt) {
+    events.push({type:'LEGAL_DECLARATION_ACCEPTED', actor:hh.driverId, ts:t.legalDeclarationAcceptedAt, note:'Driver accepted legal fitness declaration'});
+  }
+  events.push({type:'HOT_HANDOVER', actor:hh.driverId, ts:submittedAt, note:`${validated.items.length} defect(s) found during hot handover`});
 
   const check = {
     id: hh.checkId,
@@ -1437,6 +1592,7 @@ function submitHotHandoverDefects(){
     deviceId: hh.deviceId,
     templateVersion: TEMPLATE_VERSION,
     startedAt: hh.startedAt,
+    legalDeclarationAcceptedAt: t.legalDeclarationAcceptedAt || submittedAt,
     submittedAt,
     durationMins: Math.max(1, Math.round((new Date(submittedAt) - new Date(hh.startedAt))/60000)),
     dutyNumber: t.dutyNumber,
@@ -1521,7 +1677,10 @@ function renderSignoff(){
 
   document.getElementById('signoffBody').innerHTML = `
     <div class="card">
-      <label class="fl" style="margin-top:0">End Mileage (${unit})</label>
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+        <label class="fl" style="margin:0">End Mileage (${unit})</label>
+        ${getMileageBadgeHtml(v)}
+      </div>
       <input type="number" inputmode="decimal" id="soMileage" value="${esc(s.endMileage)}" placeholder="Enter end mileage in ${unit}" oninput="activeSignoff.endMileage=this.value" />
 
       <div class="grid-2">
@@ -1687,6 +1846,7 @@ function renderMultiDefectPicker(selectedMap, scope){
         <div style="flex:1">
           <div style="font-weight:700;font-size:14px">${esc(x[0])} ${x[2]?'<span class="badge b-amber" style="margin-left:4px">Safety</span>':''}</div>
           <div class="muted" style="font-size:12px;margin-top:2px">${esc(x[1])}</div>
+          <div class="where-fitted">* Where fitted</div>
         </div>
       </div>
       ${sel ? `<div class="picker-body">
@@ -1769,7 +1929,8 @@ function renderCheckItem(){
     <div class="muted" style="font-size:13px">Item ${c.idx+1} of ${c.items.length}${c.editingFromSummary?' · editing':''}</div>
     <div class="ci-cat" style="margin-top:14px">${esc(it.cat)}</div>
     <div class="ci-prompt">${esc(it.prompt)}</div>
-    <div class="ci-hint">${it.safetyItem?'⚠ Safety-critical item':'Routine item'}</div>
+    <div class="where-fitted">* Where fitted — items marked * apply only where fitted to this vehicle</div>
+    <div class="ci-hint" style="margin-top:10px">${it.safetyItem?'⚠ Safety-critical item':'Routine item'}</div>
     <div class="answers">
       <button class="ans pass ${existing&&existing.outcome==='pass'?'sel':''}" onclick="answer('pass')"><span class="ico">✓</span>PASS</button>
       <button class="ans defect ${existing&&existing.outcome==='defect'?'sel':''}" onclick="answer('defect')"><span class="ico">!</span>DEFECT</button>
@@ -1847,13 +2008,19 @@ function submitCheck(){
   const defects = resps.filter(r=>r.outcome==='defect');
   const submittedAt = nowISO();
   const t = c.telemetry;
-  const events = [{type:'SUBMITTED', actor:c.driverId, ts:submittedAt, note:defects.length?`${defects.length} defect(s) · Duty ${t.dutyNumber}`:`Nil defect · Duty ${t.dutyNumber} · ${t.mileage} ${t.mileageUnit}`}];
+  const events = [];
+  if (t.legalDeclarationAcceptedAt) {
+    events.push({type:'LEGAL_DECLARATION_ACCEPTED', actor:c.driverId, ts:t.legalDeclarationAcceptedAt, note:'Driver accepted legal fitness declaration'});
+  }
+  events.push({type:'SUBMITTED', actor:c.driverId, ts:submittedAt, note:defects.length?`${defects.length} defect(s) · Duty ${t.dutyNumber}`:`Nil defect · Duty ${t.dutyNumber} · ${t.mileage} ${t.mileageUnit}`});
 
   const check = {
     id:c.checkId,
     checkKind: 'full_walkaround',
     driverId:c.driverId, vehicleId:c.vehicleId, vehicleReg:c.vehicleReg, deviceId:c.deviceId,
-    templateVersion:c.templateVersion, startedAt:c.startedAt, submittedAt,
+    templateVersion:c.templateVersion, startedAt:c.startedAt,
+    legalDeclarationAcceptedAt: t.legalDeclarationAcceptedAt || submittedAt,
+    submittedAt,
     durationMins: Math.max(1, Math.round((new Date(submittedAt)-new Date(c.startedAt))/60000)),
     dutyNumber: t.dutyNumber,
     mileage: t.mileage,
@@ -1933,7 +2100,7 @@ function renderStopScreen(){
       <div style="font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)">Phone Operations now</div>
       <div class="ops-number">${OPS_PHONE}</div>
       <a class="btn danger" style="display:block;text-align:center;text-decoration:none;padding:14px" href="tel:${OPS_PHONE_TEL}" onclick="logOpsCall('${check.id}')">📞 Call Operations</a>
-      <button class="btn ghost" style="width:100%;margin-top:10px;padding:12px" onclick="logOpsSpoken('${check.id}')">✓ I've spoken to Operations</button>
+      <button class="btn ghost" style="width:100%;margin-top:10px;padding:12px" onclick="confirmOpsSpoken('${check.id}')">✓ I've spoken to Operations</button>
       ${check.opsCallLoggedAt?`<div class="muted" style="font-size:12px;margin-top:10px;text-align:center">Call logged at ${fmtTime(check.opsCallLoggedAt)}</div>`:''}
     </div>
     <div class="stop-actions">
@@ -1941,9 +2108,35 @@ function renderStopScreen(){
       <button class="btn ${hasUpdate?'success':''}" style="padding:14px" onclick="startWaiting('${check.id}')">${hasUpdate?'See engineer instructions →':'Wait for engineer release'}</button>
     </div>`;
 }
+function showConfirmModal({ title, message, yesLabel, noLabel, onYes }){
+  const el = document.getElementById('confirmOverlay');
+  window._confirmAction = () => { closeConfirmModal(); if (onYes) onYes(); };
+  el.innerHTML = `<div class="confirm-box" onclick="event.stopPropagation()">
+    <h2 style="margin:0 0 8px">${esc(title)}</h2>
+    <p class="muted" style="font-size:14px;line-height:1.5;margin:0 0 18px">${esc(message)}</p>
+    <div class="action-row" style="margin-top:0">
+      <button class="btn success" style="flex:1" onclick="window._confirmAction()">${esc(yesLabel||'Yes')}</button>
+      <button class="btn ghost" style="flex:1" onclick="closeConfirmModal()">${esc(noLabel||'No')}</button>
+    </div>
+  </div>`;
+  el.classList.add('active');
+}
+function closeConfirmModal(){
+  document.getElementById('confirmOverlay').classList.remove('active');
+  window._confirmAction = null;
+}
 function logOpsCall(checkId){
   const c = DB.checks.find(x=>x.id===checkId);
   if (c && !c.opsCallLoggedAt){ c.opsCallLoggedAt = nowISO(); c.events.push({type:'OPS_CALLED', actor:c.driverId, ts:nowISO(), note:'Driver called Operations'}); saveDB(); }
+}
+function confirmOpsSpoken(checkId){
+  showConfirmModal({
+    title: 'Confirm Operations Contact',
+    message: 'You have said you have spoken to Operations. Are you happy to proceed?',
+    yesLabel: 'Yes — Log Contact',
+    noLabel: 'No — Cancel',
+    onYes: () => logOpsSpoken(checkId),
+  });
 }
 function logOpsSpoken(checkId){
   const c = DB.checks.find(x=>x.id===checkId);
@@ -2203,6 +2396,8 @@ function mgrVehicles(){
         : '';
     const releasedBadge = (v.status === 'released' || (last && last.releasedAt && isToday(last.releasedAt)))
       ? `<span class="badge b-green">Released today</span>` : '';
+    const assignedBadge = (v.assignedEngineerName && ['move_to_vmu','attending_yard'].includes(v.status))
+      ? `<span class="badge b-blue">Assigned: ${esc(v.assignedEngineerName.split(' ')[0])}</span>` : '';
     const openPreview = openList.length
       ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px">
           ${openList.map(d=>`<div style="margin-top:3px"><span style="color:#fca5a5;font-weight:600">${esc(d.itemCat)}:</span> <span class="muted">${esc(d.description)}</span></div>`).join('')}
@@ -2212,11 +2407,12 @@ function mgrVehicles(){
         <div>
           <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Bus ${esc(v.fleet)}</span></div>
           <div class="muted" style="font-size:13px">${esc(v.type)} · Height ${esc(formatHeightDisplay(v.heightMeters))} · ${v.hasTacho?'Tacho (km)':'Miles'}${v.lastMileage!=null?` · ${Number(v.lastMileage).toLocaleString()} ${getMileageUnit(v)}`:''}</div>
-          <div class="muted" style="font-size:12px;margin-top:2px">Last activity: ${last?fmt(last.submittedAt):'—'}${v.lastSignedOffAt?` · Signed off ${timeAgo(v.lastSignedOffAt)}`:''}</div>
+          <div class="muted" style="font-size:12px;margin-top:2px">Last activity: ${last?fmt(last.submittedAt):'—'}${v.lastSignedOffAt?` · Signed off ${timeAgo(v.lastSignedOffAt)}`:''}${v.assignedEngineerName?` · Assigned to <b>${esc(v.assignedEngineerName)}</b>${v.assignedByName?` by ${esc(v.assignedByName)}`:''}`:''}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
           <span class="badge ${STATUS_BADGE[v.status]||'b-grey'}">${STATUS_LABEL[v.status]||v.status}</span>
           ${releasedBadge}
+          ${assignedBadge}
           ${activeBadge}
           ${redCount?`<span class="badge b-red">🚨 Red List (${redCount})</span>`:''}
           ${openCount?`<span class="badge b-red">${openCount} open</span>`:''}
@@ -2245,11 +2441,14 @@ function mgrReleasedToday(){
       const v = DB.vehicles.find(x=>x.id===c.vehicleId);
       const defs = DB.defects.filter(d=>d.checkId===c.id);
       const basisBadge = c.releaseBasis === 'Monitored' ? 'b-amber' : 'b-green';
+      const assignMeta = c.assignedEngineerName
+        ? ` · Assigned: <b>${esc(c.assignedEngineerName)}</b>${c.assignedByName?` (by ${esc(c.assignedByName)})`:''}`
+        : '';
       return `<div class="card">
         <div class="row" style="justify-content:space-between;align-items:flex-start">
           <div>
             <div style="font-weight:700">${esc(c.vehicleReg)} <span class="muted" style="font-weight:400">· Bus ${esc(v?v.fleet:'—')}</span></div>
-            <div class="muted" style="font-size:13px;margin-top:2px">Released by <b>${esc(c.releasedBy)}</b> at ${fmtTime(c.releasedAt)} · Reported by ${esc(c.driverId)} at ${fmtTime(c.submittedAt)}</div>
+            <div class="muted" style="font-size:13px;margin-top:2px">Released by <b>${esc(c.releasedBy)}</b> at ${fmtTime(c.releasedAt)}${assignMeta} · Reported by ${esc(c.driverId)} at ${fmtTime(c.submittedAt)}</div>
           </div>
           <span class="badge ${basisBadge}">${esc(c.releaseBasis||'Released')}</span>
         </div>
@@ -2474,14 +2673,16 @@ function buildReportHTML(){
   const releasedTodayRows = getReleasedTodayRecords().map(c => {
     const v = DB.vehicles.find(x=>x.id===c.vehicleId);
     const defs = DB.defects.filter(d=>d.checkId===c.id).map(d=>d.itemCat).join(', ');
+    const assignedTxt = c.assignedEngineerName ? `${c.assignedEngineerName} (${c.assignedEngineerId||''})` : '—';
     return `<tr>
       <td>${fmtTime(c.releasedAt)}</td>
       <td><strong>${esc(c.vehicleReg)}</strong> (Bus ${esc(v?v.fleet:'')})</td>
       <td>${esc(defs||'—')}</td>
       <td>${esc(c.releaseBasis||'Released')}</td>
+      <td>${esc(assignedTxt)}</td>
       <td>${esc(c.releasedBy||'Engineer')}</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#999">No vehicles released today</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:#999">No vehicles released today</td></tr>';
 
   function renderDefectBlock(d){
     const totalOpen = durationBetween(d.reportedAt, d.resolvedAt);
@@ -2590,7 +2791,7 @@ function buildReportHTML(){
 
     <div class="section">
       <h2 class="section-title">Vehicles Fixed &amp; Released Today</h2>
-      <table><thead><tr><th>Time</th><th>Vehicle</th><th>Defects Cleared</th><th>Release Basis</th><th>Released By</th></tr></thead>
+      <table><thead><tr><th>Time</th><th>Vehicle</th><th>Defects Cleared</th><th>Release Basis</th><th>Assigned To</th><th>Released By</th></tr></thead>
       <tbody>${releasedTodayRows}</tbody></table>
     </div>
 
@@ -2628,7 +2829,7 @@ function download(name, content, mime){
 function escapeCSV(v){ return '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; }
 
 function exportChecksCSV(){
-  const rows = [['Record ID','Type','Date','Time','Vehicle','Fleet','Driver','Duty','Mileage','Unit','Entered Height','Fuel %','AdBlue %','Damage Checked','No Passengers','Duration','Result','Status','Released By','Released At','Sync']];
+  const rows = [['Record ID','Type','Date','Time','Vehicle','Fleet','Driver','Duty','Mileage','Unit','Entered Height','Legal Accepted At','Fuel %','AdBlue %','Damage Checked','No Passengers','Duration','Result','Status','Assigned To','Assigned By','Released By','Released At','Sync']];
   [...DB.checks].sort((a,b)=>a.submittedAt<b.submittedAt?1:-1).forEach(c=>{
     const v = DB.vehicles.find(x=>x.id===c.vehicleId);
     const d = new Date(c.submittedAt);
@@ -2640,11 +2841,15 @@ function exportChecksCSV(){
       c.vehicleReg, v?v.fleet:'', c.driverId, c.dutyNumber||'',
       c.mileage!=null?c.mileage:'', c.mileageUnit||'',
       c.enteredHeight||'',
+      c.legalDeclarationAcceptedAt?fmtDateTime(c.legalDeclarationAcceptedAt):'',
       c.fuelPct!=null?c.fuelPct:'', c.adbluePct!=null?c.adbluePct:'',
       c.damageChecked?'Yes':'', c.noPassengersConfirmed?'Yes':'',
       (c.durationMins||'')+' min',
       c.result==='nil_defect'?'Nil defect':c.result==='engineer_bypass'?'Engineer bypass':(c.responses||[]).filter(r=>r.outcome==='defect').length+' defect(s)',
-      c.status, c.releasedBy||'', c.releasedAt?fmtDateTime(c.releasedAt):'',
+      c.status,
+      c.assignedEngineerName?`${c.assignedEngineerName} (${c.assignedEngineerId||''})`:'',
+      c.assignedByName?`${c.assignedByName} (${c.assignedById||''})`:'',
+      c.releasedBy||'', c.releasedAt?fmtDateTime(c.releasedAt):'',
       c.synced?'Yes':'Pending',
     ]);
   });
@@ -2686,29 +2891,162 @@ function resetDemo(){
   if(!confirm('Reset all demo data?')) return;
   localStorage.removeItem(LS_KEY);
   localSession = null;
+  localEngSession = null;
   saveLocalSession();
+  saveLocalEngSession();
   DB = seed(); saveDB();
-  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null;
+  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null; pendingLegalCheck=null;
+  engSignInTargetId=null; engActionDraft={};
   waitingCheckId=null; lastSubmittedId=null; lastDriverScreen='pod'; engineerVehicleId=null;
   updateTopbar(); renderPod();
 }
 
 /* ============================================================
-   ENGINEER CONSOLE (RED LIST + MONITORED EOD + HOLDS + SHIFTS)
+   ENGINEER SIGN-IN & MULTI-ENGINEER CONSOLE
    ============================================================ */
-function openEngineer(){ engineerVehicleId=null; engFilter='all'; renderEngineer(); showScreen('engineer'); }
+function openEngineer(){
+  engineerVehicleId = null;
+  engSignInTargetId = null;
+  engActionDraft = {};
+  const eng = currentEngineer();
+  if (eng) {
+    const myCount = DB.vehicles.filter(v => ['held','move_to_vmu','attending_yard','vor'].includes(v.status) && v.assignedEngineerId === eng.id).length;
+    engFilter = myCount > 0 ? 'assigned_to_me' : 'all';
+  } else {
+    engFilter = 'all';
+  }
+  renderEngineer();
+  showScreen('engineer');
+}
 function setEngFilter(f){ engFilter=f; renderEngineer(); }
 function toggleEngCard(id){ engineerVehicleId = (engineerVehicleId === id) ? null : id; renderEngineer(); }
 
+function tapEngineerProfile(engId){
+  const target = DB.engineers.find(e=>e.id===engId);
+  if (!target) return;
+  if (target.pin && target.pin.trim() !== '') {
+    engSignInTargetId = engId;
+    renderEngineer();
+    setTimeout(() => { const el = document.getElementById('engProfilePinInput'); if (el) el.focus(); }, 30);
+    return;
+  }
+  signInEngineer(engId);
+}
+function submitEngineerPinSignIn(engId){
+  const target = DB.engineers.find(e=>e.id===engId);
+  if (!target) return;
+  const val = (document.getElementById('engProfilePinInput')?.value || '').trim();
+  if (val !== target.pin) {
+    const err = document.getElementById('engProfilePinErr');
+    if (err) err.classList.add('show');
+    return;
+  }
+  signInEngineer(engId);
+}
+function signInEngineer(engId){
+  const target = DB.engineers.find(e=>e.id===engId);
+  if (!target) return;
+  localEngSession = { engineerId: target.id, signedInAt: nowISO() };
+  engSignInTargetId = null;
+  engActionDraft = {};
+  saveLocalEngSession();
+  const myCount = DB.vehicles.filter(v => ['held','move_to_vmu','attending_yard','vor'].includes(v.status) && v.assignedEngineerId === target.id).length;
+  engFilter = myCount > 0 ? 'assigned_to_me' : 'all';
+  updateTopbar();
+  renderEngineer();
+}
+function signOutEngineer(){
+  localEngSession = null;
+  engSignInTargetId = null;
+  engineerVehicleId = null;
+  engActionDraft = {};
+  saveLocalEngSession();
+  updateTopbar();
+  renderEngineer();
+}
+function changeMyEngineerPin(){
+  const eng = currentEngineer(); if (!eng) return;
+  const next = prompt(`Set optional personal PIN for ${eng.name} (leave blank to allow quick-tap without PIN):`, eng.pin || '');
+  if (next === null) return;
+  const clean = next.trim();
+  if (clean && clean.length < 4) { alert('PIN must be at least 4 characters (or leave blank for no PIN).'); return; }
+  eng.pin = clean;
+  saveDB();
+  renderEngineer();
+}
+
+function renderEngineerSignIn(){
+  const header = document.getElementById('engineerHeader');
+  const tabs = document.getElementById('engFilterTabs');
+  const body = document.getElementById('engineerBody');
+  header.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+    <div><h1>Engineer Sign-In</h1><p class="sub">Sign in on this tablet so decisions, assignments, and repairs are logged in your name.</p></div>
+    <button class="btn ghost small" onclick="backToPod()">Back to pod</button>
+  </div>`;
+  tabs.innerHTML = '';
+
+  const activeJobs = DB.vehicles.filter(v => ['move_to_vmu','attending_yard'].includes(v.status));
+  const pinTarget = engSignInTargetId ? DB.engineers.find(e => e.id === engSignInTargetId) : null;
+
+  body.innerHTML = `
+    <div class="card">
+      <div style="font-weight:700;font-size:15px">Select your Engineer profile</div>
+      <div class="muted" style="font-size:13px;margin-top:3px">Each tablet keeps its own engineer session while syncing live with the Desk, Drivers, and Workshop.</div>
+      <div class="eng-profile-grid">
+        ${DB.engineers.map(e => {
+          const assignedCount = activeJobs.filter(v => v.assignedEngineerId === e.id).length;
+          return `<button class="eng-profile-btn" onclick="tapEngineerProfile('${esc(e.id)}')">
+            <div class="row" style="justify-content:space-between;align-items:center">
+              <span class="mono" style="color:var(--accent)">${esc(e.id)}</span>
+              ${e.pin ? '<span class="badge b-amber">🔒 PIN</span>' : '<span class="badge b-grey">Quick Tap</span>'}
+            </div>
+            <div style="font-weight:700;font-size:16px;margin-top:8px">${esc(e.name)}</div>
+            <div class="muted" style="font-size:12px;margin-top:2px">${esc(e.role)}</div>
+            ${assignedCount ? `<div style="margin-top:10px"><span class="badge b-blue">${assignedCount} assigned job${assignedCount>1?'s':''}</span></div>` : ''}
+          </button>`;
+        }).join('')}
+      </div>
+      ${pinTarget ? `<div class="assign-box" style="margin-top:16px">
+        <div style="font-weight:700;font-size:14px">Enter PIN for ${esc(pinTarget.name)} (${esc(pinTarget.id)})</div>
+        <input type="password" id="engProfilePinInput" inputmode="numeric" placeholder="Enter personal PIN" style="margin-top:8px" onkeydown="if(event.key==='Enter')submitEngineerPinSignIn('${esc(pinTarget.id)}')" />
+        <div id="engProfilePinErr" class="form-err">Incorrect PIN.</div>
+        <div class="action-row">
+          <button class="btn" style="flex:1" onclick="submitEngineerPinSignIn('${esc(pinTarget.id)}')">Sign In</button>
+          <button class="btn ghost" onclick="engSignInTargetId=null;renderEngineer()">Cancel</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+}
+
 function renderEngineer(){
+  const eng = currentEngineer();
+  if (!eng) { renderEngineerSignIn(); return; }
+
+  const header = document.getElementById('engineerHeader');
+  header.innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <div>
+        <div class="badge b-blue">Signed in: ${esc(eng.name)} (${esc(eng.id)}) · ${esc(eng.role)}</div>
+        <h1 style="margin-top:8px">Engineer Console</h1>
+        <p class="sub" style="margin-bottom:0">All actions &amp; sign-offs logged under <b>${esc(eng.name)}</b></p>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" onclick="changeMyEngineerPin()">${eng.pin ? '🔒 Change My PIN' : 'Set My PIN'}</button>
+        <button class="btn ghost small" onclick="signOutEngineer()">Switch Engineer</button>
+        <button class="btn ghost small" onclick="backToPod()">Back to pod</button>
+      </div>
+    </div>`;
+
   const body = document.getElementById('engineerBody');
   const tabs = document.getElementById('engFilterTabs');
   const allDefectActive = DB.vehicles.filter(v=>['held','move_to_vmu','attending_yard','vor'].includes(v.status));
+  const assignedToMe = allDefectActive.filter(v => v.assignedEngineerId === eng.id);
   const activeSignedOn = DB.vehicles.filter(v=>!!v.activeSession);
   const monitoredDefects = DB.defects.filter(d=>d.status==='RESOLVED_MONITORED');
   const redList = getRedListItems();
 
   const counts = {
+    assigned_to_me: assignedToMe.length,
     all: allDefectActive.length + activeSignedOn.length + monitoredDefects.length + redList.length,
     red_list: redList.length,
     monitored: monitoredDefects.length,
@@ -2719,11 +3057,12 @@ function renderEngineer(){
     vor: allDefectActive.filter(v=>v.status==='vor').length,
   };
   const tabData = [
+    ['assigned_to_me','👷 Assigned to Me',counts.assigned_to_me,false],
     ['all','All',counts.all,false],
     ['red_list','🚨 Red List',counts.red_list,true],
     ['monitored','Monitored (EOD)',counts.monitored,false],
     ['active_shifts','Signed On',counts.active_shifts,false],
-    ['held','Held',counts.held,false],
+    ['held','Held (Triage)',counts.held,false],
     ['move_to_vmu','Move to VMU',counts.move_to_vmu,false],
     ['attending_yard','Attending',counts.attending_yard,false],
     ['vor','VOR',counts.vor,false],
@@ -2739,6 +3078,16 @@ function renderEngineer(){
   </div>`;
 
   let html = pinBar;
+
+  if (assignedToMe.length && engFilter === 'all') {
+    html += `<div class="card" style="border-color:var(--accent);background:#0c2437;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:700;color:#7dd3fc">👷 You have ${assignedToMe.length} vehicle${assignedToMe.length>1?'s':''} assigned to you</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">Complete repair &amp; sign off under your name (${esc(eng.name)}).</div>
+      </div>
+      <button class="btn small" onclick="setEngFilter('assigned_to_me')">View My Jobs</button>
+    </div>`;
+  }
 
   if (redList.length && engFilter === 'all') {
     html += `<div class="card danger-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -2790,7 +3139,7 @@ function renderEngineer(){
             <div>
               <div style="font-weight:700">${esc(d.vehicleReg)} <span class="muted" style="font-weight:400">· Bus ${esc(v?v.fleet:'—')} · ${esc(d.itemCat)}</span></div>
               <div class="muted" style="font-size:13px;margin-top:3px;color:#fde68a">${esc(d.description)}</div>
-              <div class="muted" style="font-size:12px;margin-top:4px">Monitored since ${fmt(d.resolvedAt||d.reportedAt)} (${timeAgo(d.resolvedAt||d.reportedAt)})</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Monitored since ${fmt(d.resolvedAt||d.reportedAt)} (${timeAgo(d.resolvedAt||d.reportedAt)})${d.resolvedBy?` · Released by ${esc(d.resolvedBy)}`:''}</div>
             </div>
             <span class="badge b-amber">Monitored</span>
           </div>
@@ -2828,10 +3177,14 @@ function renderEngineer(){
     }
   }
 
-  // DEFECT HOLDS & VOR
+  // DEFECT HOLDS, ASSIGNMENTS & VOR
   const showHoldsSection = !['red_list','monitored','active_shifts'].includes(engFilter);
   if (showHoldsSection) {
-    let list = engFilter === 'all' ? allDefectActive : allDefectActive.filter(v=>v.status===engFilter);
+    let list = engFilter === 'all'
+      ? allDefectActive
+      : engFilter === 'assigned_to_me'
+        ? assignedToMe
+        : allDefectActive.filter(v=>v.status===engFilter);
     list.sort((a,b)=>{
       const ca = DB.checks.find(c=>c.id===a.heldCheckId);
       const cb = DB.checks.find(c=>c.id===b.heldCheckId);
@@ -2841,23 +3194,34 @@ function renderEngineer(){
       return 0;
     });
 
-    if (engFilter === 'all' && list.length) html += `<h2 style="margin-top:14px">Defect Holds &amp; VOR (${list.length})</h2>`;
-    if (!list.length && !(engFilter==='all' && (activeSignedOn.length || monitoredDefects.length || redList.length))){
-      html += `<div class="empty">No vehicles ${engFilter==='all'?'awaiting engineer action':`with status "${engFilter.replace(/_/g,' ')}"`}.<br><span style="font-size:12px">Submit a check with a defect to populate this queue.</span></div>`;
-    } else {
+    if (engFilter === 'all' && list.length) html += `<h2 style="margin-top:14px">Defect Holds, Workshop Jobs &amp; VOR (${list.length})</h2>`;
+    if (engFilter === 'assigned_to_me' && list.length) html += `<h2 style="margin-top:14px">Jobs Assigned to ${esc(eng.name)} (${list.length})</h2>`;
+    if (!list.length && (engFilter !== 'all' || !(activeSignedOn.length || monitoredDefects.length || redList.length))){
+      const emptyMsg = engFilter === 'assigned_to_me'
+        ? `No workshop or yard repair jobs are currently assigned to ${esc(eng.name)}.`
+        : engFilter === 'all'
+          ? 'No vehicles awaiting engineer action.'
+          : `No vehicles with status "${engFilter.replace(/_/g,' ')}".`;
+      html += `<div class="empty">${emptyMsg}<br><span style="font-size:12px">Held defects appear here for Desk triage and workshop assignment.</span></div>`;
+    } else if (list.length) {
       html += list.map(v=>{
         const check = DB.checks.find(c=>c.id===v.heldCheckId);
         const defects = check ? DB.defects.filter(d=>d.checkId===check.id) : [];
-        const isExpanded = engineerVehicleId === v.id;
+        const isExpanded = engineerVehicleId === v.id || (engFilter === 'assigned_to_me' && list.length === 1);
         const heldFor = check ? timeAgo(check.submittedAt) : '';
+        const isMine = v.assignedEngineerId === eng.id;
+        const assignPill = v.assignedEngineerName
+          ? `<span class="badge ${isMine?'b-blue':'b-grey'}">${isMine ? '👷 Assigned to You' : 'Assigned: '+esc(v.assignedEngineerName.split(' ')[0])}</span>`
+          : '';
         return `<div class="eng-card ${isExpanded?'expanded':''}">
           <div class="eng-head" onclick="toggleEngCard('${v.id}')">
             <div class="row" style="justify-content:space-between">
               <div>
                 <div style="font-weight:700">${esc(v.reg)} <span class="muted" style="font-weight:400">· Bus ${esc(v.fleet)}</span></div>
-                <div class="muted" style="font-size:13px;margin-top:2px">${defects.length} defect${defects.length===1?'':'s'}${heldFor?' · held '+heldFor:''}</div>
+                <div class="muted" style="font-size:13px;margin-top:2px">${defects.length} defect${defects.length===1?'':'s'}${heldFor?' · held '+heldFor:''}${v.assignedEngineerName?` · <b>${esc(v.assignedEngineerName)}</b>`:''}</div>
               </div>
-              <div style="display:flex;gap:8px;align-items:center">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+                ${assignPill}
                 <span class="badge ${STATUS_BADGE[v.status]}">${v.status==='released'?'Released':STATUS_LABEL[v.status]}</span>
                 <span class="muted">${isExpanded?'▾':'▸'}</span>
               </div>
@@ -2874,7 +3238,7 @@ function renderEngineer(){
                 ${d.photos.length?`<div class="thumbs">${d.photos.map(p=>`<div class="thumb" onclick="event.stopPropagation();showPhoto('${p.ts}','${esc(d.itemCat)}')">🖼</div>`).join('')}</div>`:''}
               </div>`).join('')}
             `:''}
-            <div style="margin-top:14px">${renderEngineerActions(v, check, defects)}</div>
+            <div style="margin-top:14px">${renderEngineerActions(v, check, defects, eng)}</div>
           </div></div>`:''}
         </div>`;
       }).join('');
@@ -2885,46 +3249,53 @@ function renderEngineer(){
 }
 
 function clearRedListItem(vehicleId, itemCat){
+  const eng = currentEngineer(); if (!eng) return;
   const note = prompt(`Clear "${itemCat}" from the Red List? Enter workshop/rectification note:`, 'Inspected & permanently rectified');
   if (note === null) return;
   const ts = nowISO();
+  const actor = engActorLabel(eng);
   const key = redListKey(vehicleId, itemCat);
-  DB.redListCleared[key] = { clearedAt: ts, clearedBy: 'Engineer', note: note.trim() || 'Cleared by Engineer' };
-  DB.redListLog.push({ vehicleId, itemCat, ts, actor: 'Engineer', note: note.trim() || 'Cleared from Red List' });
+  DB.redListCleared[key] = { clearedAt: ts, clearedBy: actor, note: note.trim() || 'Cleared by Engineer' };
+  DB.redListLog.push({ vehicleId, itemCat, ts, actor, note: note.trim() || 'Cleared from Red List' });
   saveDB();
   renderEngineer();
 }
 
 function clearMonitoredDefect(defectId){
+  const eng = currentEngineer(); if (!eng) return;
   const d = DB.defects.find(x=>x.id===defectId);
   if (!d) return;
   const note = prompt(`End-of-day check for "${d.itemCat}" on ${d.vehicleReg}. Enter note (optional):`, 'Checked at end of day — OK');
   if (note === null) return;
   const ts = nowISO();
+  const actor = engActorLabel(eng);
   d.status = 'RESOLVED_MONITORED_CLEARED';
   d.monitored = false;
   d.resolvedAt = ts;
-  d.resolvedBy = 'Engineer';
-  d.events.push({ type:'MONITORED_CLEARED', actor:'Engineer', ts, note: note.trim() || 'Cleared at end-of-day engineer inspection' });
+  d.resolvedBy = actor;
+  d.events.push({ type:'MONITORED_CLEARED', actor, ts, note: note.trim() || 'Cleared at end-of-day engineer inspection' });
   saveDB();
   renderEngineer();
 }
 
 function escalateMonitoredToVor(defectId){
+  const eng = currentEngineer(); if (!eng) return;
   const d = DB.defects.find(x=>x.id===defectId);
   if (!d) return;
   const v = DB.vehicles.find(x=>x.id===d.vehicleId);
   if (!confirm(`Place ${d.vehicleReg} on VOR for "${d.itemCat}"?`)) return;
   const ts = nowISO();
+  const actor = engActorLabel(eng);
   d.status = 'RESOLVED_VOR';
   d.monitored = false;
   d.resolvedAt = ts;
-  d.resolvedBy = 'Engineer';
-  d.events.push({ type:'ESCALATED_VOR', actor:'Engineer', ts, note:'Monitored defect escalated to VOR at end-of-day inspection' });
+  d.resolvedBy = actor;
+  d.events.push({ type:'ESCALATED_VOR', actor, ts, note:'Monitored defect escalated to VOR at end-of-day inspection' });
   if (v) {
     v.status = 'vor';
     v.activeSession = null;
     v.lastSignedOffAt = null;
+    v.assignedEngineerId = null; v.assignedEngineerName = null; v.assignedById = null; v.assignedByName = null; v.assignedAt = null; v.assignmentNote = null;
   }
   saveDB();
   renderEngineer();
@@ -2932,16 +3303,17 @@ function escalateMonitoredToVor(defectId){
 }
 
 function remoteForceSignOff(vehicleId){
+  const eng = currentEngineer(); if (!eng) return;
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   if (!v || !v.activeSession) return;
   const reason = prompt(`Force sign-off for ${v.reg} (${v.activeSession.driverName})? Enter reason:`, 'Driver left vehicle without signing off');
   if (reason === null) return;
-  forceClearVehicleSession(vehicleId, 'Engineer Console', reason.trim() || 'Remote force sign-off');
+  forceClearVehicleSession(vehicleId, engActorLabel(eng), reason.trim() || 'Remote force sign-off');
   renderEngineer();
 }
 
 function changeEngineerPin(){
-  const next = prompt('Enter new 4+ digit Engineer Bypass PIN:', (DB.config && DB.config.engineerBypassPin) || '9999');
+  const next = prompt('Enter new 4+ digit Scanner Bypass PIN:', (DB.config && DB.config.engineerBypassPin) || '9999');
   if (next === null) return;
   const clean = next.trim();
   if (clean.length < 4) { alert('PIN must be at least 4 characters.'); return; }
@@ -2950,26 +3322,158 @@ function changeEngineerPin(){
   renderEngineer();
 }
 
-function renderEngineerActions(v, check, defects){
+function openAssignForm(vehicleId, action){
+  const eng = currentEngineer(); if (!eng) return;
+  const defaultAssignee = DB.engineers.find(e => e.id !== eng.id && /mechanic|workshop|vmu/i.test(e.role)) || DB.engineers.find(e => e.id !== eng.id) || eng;
+  engActionDraft[vehicleId] = {
+    action,
+    assigneeId: defaultAssignee.id,
+    note: '',
+  };
+  engineerVehicleId = vehicleId;
+  renderEngineer();
+}
+
+function cancelAssignForm(vehicleId){
+  delete engActionDraft[vehicleId];
+  renderEngineer();
+}
+
+function submitAssignForm(vehicleId){
+  const eng = currentEngineer(); if (!eng) return;
+  const draft = engActionDraft[vehicleId];
+  const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (!draft || !v) return;
+  const assignee = DB.engineers.find(e=>e.id===draft.assigneeId) || eng;
+  const check = DB.checks.find(x=>x.id===v.heldCheckId);
+  const ts = nowISO();
+  const actor = engActorLabel(eng);
+  const assigneeLabel = engActorLabel(assignee);
+  const cleanNote = (draft.note || '').trim();
+
+  if (draft.action === 'reassign') {
+    const prevName = v.assignedEngineerName ? `${v.assignedEngineerName} (${v.assignedEngineerId})` : 'Unassigned';
+    v.assignedEngineerId = assignee.id;
+    v.assignedEngineerName = assignee.name;
+    v.assignedById = eng.id;
+    v.assignedByName = eng.name;
+    v.assignedAt = ts;
+    if (cleanNote) v.assignmentNote = cleanNote;
+    if (check) {
+      check.assignedEngineerId = assignee.id;
+      check.assignedEngineerName = assignee.name;
+      check.assignedById = eng.id;
+      check.assignedByName = eng.name;
+      check.events.push({
+        type: 'JOB_REASSIGNED',
+        actor,
+        ts,
+        note: `Reassigned from ${prevName} to ${assigneeLabel}${cleanNote ? ' · ' + cleanNote : ''}`
+      });
+    }
+  } else {
+    const isVmu = draft.action === 'bring_to_vmu';
+    v.status = isVmu ? 'move_to_vmu' : 'attending_yard';
+    v.assignedEngineerId = assignee.id;
+    v.assignedEngineerName = assignee.name;
+    v.assignedById = eng.id;
+    v.assignedByName = eng.name;
+    v.assignedAt = ts;
+    v.assignmentNote = cleanNote || null;
+    if (check) {
+      check.assignedEngineerId = assignee.id;
+      check.assignedEngineerName = assignee.name;
+      check.assignedById = eng.id;
+      check.assignedByName = eng.name;
+      if (isVmu) {
+        check.movementAuthorisedBy = actor;
+        check.movementAuthorisedAt = ts;
+        check.events.push({
+          type: 'MOVEMENT_AUTHORISED',
+          actor,
+          ts,
+          note: `Authorised movement to VMU · Assigned to ${assigneeLabel}${cleanNote ? ' · ' + cleanNote : ''}`
+        });
+      } else {
+        check.events.push({
+          type: 'ENGINEERS_ATTENDING',
+          actor,
+          ts,
+          note: `Assigned yard inspection to ${assigneeLabel}${cleanNote ? ' · ' + cleanNote : ''}`
+        });
+      }
+    }
+  }
+  delete engActionDraft[vehicleId];
+  engineerVehicleId = null;
+  saveDB();
+  renderEngineer();
+  updateTopbar();
+}
+
+function renderAssignPanel(v, draft){
+  const title = draft.action === 'bring_to_vmu'
+    ? '🚚 Assign VMU Repair Engineer'
+    : draft.action === 'attending_yard'
+      ? '🔧 Assign Yard Attending Engineer'
+      : '↻ Reassign Repair Job';
+  const opts = DB.engineers.map(e => `<option value="${esc(e.id)}" ${draft.assigneeId===e.id?'selected':''}>${esc(e.name)} (${esc(e.id)}) — ${esc(e.role)}</option>`).join('');
+  return `<div class="assign-box" onclick="event.stopPropagation()">
+    <div style="font-weight:700;font-size:14px">${title}</div>
+    <div class="muted" style="font-size:12px;margin-top:2px">The job will appear on this engineer's tablet and only they can sign off the repair.</div>
+    <label class="fl" style="margin-top:10px">Assign To Engineer</label>
+    <select onchange="engActionDraft['${v.id}'].assigneeId=this.value">${opts}</select>
+    <label class="fl">Workshop / Handover Note (optional)</label>
+    <input type="text" value="${esc(draft.note||'')}" placeholder="e.g. Bring to Bay 2, check wiring loom" oninput="engActionDraft['${v.id}'].note=this.value" />
+    <div class="action-row">
+      <button class="eng-action primary" onclick="submitAssignForm('${v.id}')">✓ Confirm &amp; Assign</button>
+      <button class="eng-action" onclick="cancelAssignForm('${v.id}')">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function renderEngineerActions(v, check, defects, eng){
+  const draft = engActionDraft[v.id];
   if (v.status === 'held'){
-    return `<p class="muted" style="font-size:13px;margin:0 0 12px">Choose how to proceed.</p>
+    if (draft) return renderAssignPanel(v, draft);
+    return `<p class="muted" style="font-size:13px;margin:0 0 12px">Desk decision by <b>${esc(eng.name)} (${esc(eng.id)})</b>. Choose action &amp; assign mechanic:</p>
       <div class="action-row">
-        <button class="eng-action primary" onclick="event.stopPropagation();engineerAction('${v.id}','bring_to_vmu')">🚚 Bring to VMU</button>
-        <button class="eng-action warn" onclick="event.stopPropagation();engineerAction('${v.id}','attending_yard')">🔧 Engineers attending</button>
+        <button class="eng-action primary" onclick="event.stopPropagation();openAssignForm('${v.id}','bring_to_vmu')">🚚 Bring to VMU &amp; Assign</button>
+        <button class="eng-action warn" onclick="event.stopPropagation();openAssignForm('${v.id}','attending_yard')">🔧 Engineers Attending &amp; Assign</button>
         <button class="eng-action danger" onclick="event.stopPropagation();engineerAction('${v.id}','vor')">⛔ VOR — send to workshop</button>
       </div>`;
   }
   if (v.status === 'move_to_vmu' || v.status === 'attending_yard'){
-    return `<p class="muted" style="font-size:13px;margin:0 0 12px">Release when the defect(s) are resolved.</p>
+    const hasAssignee = !!v.assignedEngineerId;
+    const isAssignee = !hasAssignee || v.assignedEngineerId === eng.id;
+    const assignInfo = hasAssignee
+      ? `<div class="card" style="padding:10px 12px;margin-bottom:10px;background:#0e1b2d;border-color:#2b4a63">
+          <div style="font-size:13px">Assigned to <b>${esc(v.assignedEngineerName)} (${esc(v.assignedEngineerId)})</b>${v.assignedByName ? ` · Assigned by <b>${esc(v.assignedByName)}</b>` : ''}${v.assignedAt ? ` at ${fmtTime(v.assignedAt)}` : ''}</div>
+          ${v.assignmentNote ? `<div class="muted" style="font-size:12px;margin-top:3px">Note: ${esc(v.assignmentNote)}</div>` : ''}
+        </div>`
+      : '';
+    if (draft) return assignInfo + renderAssignPanel(v, draft);
+    if (!isAssignee) {
+      return assignInfo + `
+        <div class="card warn-card" style="padding:10px 12px;margin-bottom:10px">
+          <div style="font-weight:700;font-size:13px;color:#fbbf24">🔒 Locked to ${esc(v.assignedEngineerName)}</div>
+          <div class="muted" style="font-size:12px;color:#fde68a;margin-top:2px">Only the assigned engineer can release or VOR this vehicle from their tablet.</div>
+        </div>
+        <div class="action-row" style="margin-top:6px">
+          <button class="eng-action" onclick="event.stopPropagation();openAssignForm('${v.id}','reassign')">↻ Reassign to Another Engineer</button>
+        </div>`;
+    }
+    return assignInfo + `<p class="muted" style="font-size:13px;margin:0 0 12px">Release when the defect(s) are resolved (signed off as <b>${esc(eng.name)}</b>):</p>
       <div class="action-row">
         <button class="eng-action success" onclick="event.stopPropagation();releaseVehicle('${v.id}','Rectified',true)">✓ Release — rectified</button>
         <button class="eng-action warn" onclick="event.stopPropagation();releaseVehicle('${v.id}','Monitored',false)">Release — monitored</button>
         <button class="eng-action" onclick="event.stopPropagation();releaseVehicle('${v.id}','No fault found',false)">No fault found</button>
         <button class="eng-action danger" onclick="event.stopPropagation();engineerAction('${v.id}','vor')">⛔ VOR</button>
+        <button class="eng-action" onclick="event.stopPropagation();openAssignForm('${v.id}','reassign')">↻ Reassign</button>
       </div>`;
   }
   if (v.status === 'vor'){
-    return `<p class="muted" style="font-size:13px;margin:0 0 12px">Vehicle in workshop. Mark returned when it's back.</p>
+    return `<p class="muted" style="font-size:13px;margin:0 0 12px">Vehicle in workshop. Mark returned when it's back (logged to <b>${esc(eng.name)}</b>).</p>
       <div class="action-row">
         <button class="eng-action primary" onclick="event.stopPropagation();engineerAction('${v.id}','returned_from_workshop')">Mark returned from workshop</button>
       </div>`;
@@ -2978,42 +3482,57 @@ function renderEngineerActions(v, check, defects){
 }
 
 function engineerAction(vehicleId, action){
+  const eng = currentEngineer(); if (!eng) return;
   const v = DB.vehicles.find(x=>x.id===vehicleId);
   const check = DB.checks.find(x=>x.id===v.heldCheckId);
-  if (action === 'bring_to_vmu'){
-    v.status = 'move_to_vmu';
-    if (check){ check.movementAuthorisedBy='Engineer'; check.movementAuthorisedAt=nowISO(); check.events.push({type:'MOVEMENT_AUTHORISED',actor:'Engineer',ts:nowISO(),note:'Authorised movement to VMU'}); }
-  } else if (action === 'attending_yard'){
-    v.status = 'attending_yard';
-    if (check) check.events.push({type:'ENGINEERS_ATTENDING',actor:'Engineer',ts:nowISO(),note:'Engineers heading to yard'});
-  } else if (action === 'vor'){
-    resolveAllDefects(check, 'RESOLVED_VOR');
-    if (check){ check.status='void'; check.voidedBy='Engineer'; check.voidedAt=nowISO(); check.voidReason='Sent to workshop'; check.events.push({type:'VOR',actor:'Engineer',ts:nowISO(),note:'Vehicle off road — workshop required'}); }
+  const actor = engActorLabel(eng);
+  const ts = nowISO();
+  if (action === 'vor'){
+    if (v.assignedEngineerId && v.assignedEngineerId !== eng.id) {
+      alert(`This vehicle is assigned to ${v.assignedEngineerName}. Only the assigned engineer can mark it VOR or reassign it first.`);
+      return;
+    }
+    if (!confirm(`Confirm VOR (Vehicle Off Road) for ${v.reg}? Logged under ${actor}.`)) return;
+    resolveAllDefects(check, 'RESOLVED_VOR', actor);
+    if (check){ check.status='void'; check.voidedBy=actor; check.voidedAt=ts; check.voidReason='Sent to workshop'; check.events.push({type:'VOR',actor,ts,note:'Vehicle off road — workshop required'}); }
     v.status = 'vor';
+    v.assignedEngineerId = null; v.assignedEngineerName = null; v.assignedById = null; v.assignedByName = null; v.assignedAt = null; v.assignmentNote = null;
   } else if (action === 'returned_from_workshop'){
+    if (check) check.events.push({type:'RETURNED_FROM_WORKSHOP',actor,ts,note:'Vehicle returned to depot service'});
     v.status = 'in_service'; v.heldCheckId = null; v.lastSignedOffAt = null; v.activeSession = null;
+    v.assignedEngineerId = null; v.assignedEngineerName = null; v.assignedById = null; v.assignedByName = null; v.assignedAt = null; v.assignmentNote = null;
   }
   saveDB(); engineerVehicleId = null; renderEngineer(); updateTopbar();
 }
 
 function releaseVehicle(vehicleId, basis, isHandBack){
+  const eng = currentEngineer(); if (!eng) return;
   const v = DB.vehicles.find(x=>x.id===vehicleId);
+  if (v.assignedEngineerId && v.assignedEngineerId !== eng.id) {
+    alert(`Only the assigned engineer (${v.assignedEngineerName}) can release this vehicle.`);
+    return;
+  }
   const check = DB.checks.find(x=>x.id===v.heldCheckId);
+  const actor = engActorLabel(eng);
+  const ts = nowISO();
   const defectStatus = basis==='Rectified'?'RESOLVED_RECTIFIED':basis==='Monitored'?'RESOLVED_MONITORED':'RESOLVED_NO_FAULT';
-  resolveAllDefects(check, defectStatus);
-  check.status = 'complete'; check.releasedBy='Engineer'; check.releasedAt=nowISO(); check.releaseBasis=basis;
+  resolveAllDefects(check, defectStatus, actor);
+  check.status = 'complete'; check.releasedBy=actor; check.releasedAt=ts; check.releaseBasis=basis;
   if (basis === 'Monitored') DB.defects.filter(d=>d.checkId===check.id).forEach(d=>{ d.monitored = true; });
-  if (isHandBack && v.status === 'move_to_vmu') check.events.push({type:'DRIVER_NOTIFIED',actor:'Engineer',ts:nowISO(),note:'Handed back to driver at VMU'});
-  check.events.push({type:'RELEASED',actor:'Engineer',ts:nowISO(),note:basis});
+  if (isHandBack && v.status === 'move_to_vmu') check.events.push({type:'DRIVER_NOTIFIED',actor,ts,note:'Handed back to driver at VMU'});
+  check.events.push({type:'RELEASED',actor,ts,note:basis});
   v.status = 'released';
+  v.assignedEngineerId = null; v.assignedEngineerName = null; v.assignedById = null; v.assignedByName = null; v.assignedAt = null; v.assignmentNote = null;
   saveDB(); engineerVehicleId = null; renderEngineer(); updateTopbar();
 }
 
-function resolveAllDefects(check, status){
+function resolveAllDefects(check, status, actor){
   if (!check) return;
+  const ts = nowISO();
+  const who = actor || 'Engineer';
   DB.defects.filter(d=>d.checkId===check.id && d.status==='REPORTED').forEach(d=>{
-    d.status = status; d.resolvedAt = nowISO(); d.resolvedBy='Engineer';
-    d.events.push({type:status, actor:'Engineer', ts:nowISO(), note:''});
+    d.status = status; d.resolvedAt = ts; d.resolvedBy = who;
+    d.events.push({type:status, actor:who, ts, note:''});
   });
 }
 
@@ -3072,6 +3591,7 @@ async function saveDB() {
    BOOT
    ============================================================ */
 localSession = loadLocalSession();
+localEngSession = loadLocalEngSession();
 DB = loadLocalDB();
 updateTopbar();
 if (localSession) { renderVehicleSelect(); showScreen('vehicle'); }
