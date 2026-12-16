@@ -1304,8 +1304,10 @@ function renderVehicleSelect(){
   const d = DB.drivers.find(x=>x.id===localSession.driverId);
   if (!d){ logout(); return; }
   const activeVeh = DB.vehicles.find(v => v.activeSession && v.activeSession.driverId === d.id);
+  const authNote = localSession.loginMethod === 'name_pin' ? ' · Backup PIN login' : '';
+  const authNote = localSession.loginMethod === 'name_pin' ? ' · Backup PIN login' : '';
   document.getElementById('vehGreeting').textContent = 'Hi ' + d.name.split(' ')[0];
-  document.getElementById('vehSub').textContent = `${d.depot} depot · ${localSession.deviceId} · ${d.id}` + (activeVeh ? ` · Signed onto ${activeVeh.reg} (Fleet ${activeVeh.fleet})` : '');
+  document.getElementById('vehSub').textContent = `${d.depot} depot · ${localSession.deviceId} · ${d.id}${authNote}` + (activeVeh ? ` · Signed onto ${activeVeh.reg} (Fleet ${activeVeh.fleet})` : '');
 
   const searchEl = document.getElementById('vehSearchInput');
   if (searchEl && searchEl.value !== vehSearch) searchEl.value = vehSearch;
@@ -3383,7 +3385,8 @@ function resetDemo(){
   saveLocalSession();
   saveLocalEngSession();
   DB = seed(); saveDB();
-  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null; pendingLegalCheck=null;
+  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null; pendingLegalCheck=null;driverSearch=''; 
+  driverPinTargetId=null;
   engSignInTargetId=null; engActionDraft={};
   waitingCheckId=null; lastSubmittedId=null; lastDriverScreen='pod'; engineerVehicleId=null;
   updateTopbar(); renderPod();
