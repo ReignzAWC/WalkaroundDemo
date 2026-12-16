@@ -33,6 +33,7 @@ body{
 }
 .pill.driver{border-color:#38bdf8;color:#7dd3fc}
 .pill.on{color:var(--pass);border-color:#1e4d33;background:#0f2a1c}
+.pill.warn{color:var(--warn);border-color:#6e4f12;background:#2a1f0a}
 .pill.off{color:var(--defect);border-color:#4d1e1e;background:#2a0f0f}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 main{flex:1;overflow-y:auto;display:flex;justify-content:center}
@@ -64,7 +65,7 @@ h2{font-size:17px;margin:0 0 10px}
 .btn.small{padding:8px 14px;font-size:13px;border-radius:9px}
 .badge{
   display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;
-  font-weight:700;ter-spacing:.3px;text-transform:uppercase;white-space:nowrap;
+  font-weight:700;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;
 }
 .b-green{background:#0f2a1c;color:#4ade80}
 .b-red{background:#2a0f0f;color:#f87171}
@@ -110,11 +111,11 @@ h2{font-size:17px;margin:0 0 10px}
 .pod-drivers{position:relative; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; max-width:540px}
 .pod-drivers .btn{padding:10px 16px; font-size:13px; border-radius:10px}
 .pod-device{
-  position:relative; margin-top:36px; color:var(--muted); font-size:12px;
+  position:relative; margin-top:26px; color:var(--muted); font-size:12px;
   display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
   padding:9px 16px; border-radius:999px; background:#0e1727; border:1px solid var(--line);
 }
-  .pod-backup-card{
+.pod-backup-card{
   position:relative; width:100%; max-width:480px; margin-top:24px; text-align:left;
   background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px;
 }
@@ -130,6 +131,7 @@ h2{font-size:17px;margin:0 0 10px}
   margin-top:10px; padding:14px; border-radius:12px;
   background:var(--panel2); border:1px solid #2b4a63;
 }
+
 .qr-hero{
   background:linear-gradient(160deg, #14233a, #0e1a2b);
   border:1px solid #2b4a63; border-radius:20px; padding:54px 24px;
@@ -430,6 +432,7 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
   <div class="brand">WALK<span>AROUND</span></div>
   <div class="spacer"></div>
   <div class="pill driver" onclick="goToDriverView()">👤 Driver</div>
+  <div class="pill warn" id="cloudPill" onclick="showCloudSyncModal()" title="Firebase multi-tablet live sync status"><span class="dot"></span><span id="cloudText">Syncing…</span></div>
   <div class="pill on" id="netPill" onclick="toggleNet()"><span class="dot"></span><span id="netText">Online</span></div>
   <div class="pill" id="queuePill" onclick="showQueue()">Queue <b id="queueCount">0</b></div>
   <div class="pill" id="engPill" onclick="openEngineer()">🔧 Engineer</div>
@@ -452,12 +455,14 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
       <div class="nfc-hint">Hold your card near the reader</div>
       <div class="pod-driver-label">Simulate card tap</div>
       <div class="pod-drivers" id="podDrivers"></div>
+
       <div class="pod-backup-card">
         <div style="font-weight:700;font-size:14px">Card not reading? Search Name &amp; Enter PIN</div>
         <div class="muted" style="font-size:12px;margin-top:2px">Backup sign-in — tap your name below and enter your PIN (Demo PIN: <span class="mono" style="color:var(--accent)">1111</span>)</div>
         <input type="text" id="driverSearchInput" placeholder="Search driver name or ID…" oninput="driverSearch=this.value;driverPinTargetId=null;renderPodDriverSearch()" style="margin-top:10px" />
         <div id="podDriverSearchBody"></div>
       </div>
+
       <div class="pod-device" id="podDevice"></div>
     </div>
   </section>
@@ -608,11 +613,12 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
 const LS_KEY = 'walkaround_v4';
 const LOCAL_SESSION_KEY = 'walkaround_local_session_v4';
 const LOCAL_ENG_SESSION_KEY = 'walkaround_eng_session_v4';
+const TABLET_ID_KEY = 'walkaround_tablet_id_v4';
 const OPS_PHONE = '0800 123 4567';
 const OPS_PHONE_TEL = '08001234567';
 const HOT_HANDOVER_MINS = 30;
 const HOT_HANDOVER_MS = HOT_HANDOVER_MINS * 60 * 1000;
-const HEIGHT_TOLERANCE_M = 0.05;
+const HEIGHT_TOLERANCE_M = 0.01;
 const RED_LIST_THRESHOLD = 3;
 const LEGAL_DECLARATION_TEXT = 'Drivers must check that their vehicle is fit for service. Please complete the checklist and record any defects before taking it out of the depot. Drivers must report all defects to Operations. This is a legal document and can be used in a court of law.';
 
@@ -752,6 +758,8 @@ let engFilter = 'all';
 let vehSearch = '';
 let vehTypeFilter = 'all';
 let mgrVehSearch = '';
+let driverSearch = '';
+let driverPinTargetId = null;
 let engSignInTargetId = null;
 let engActionDraft = {};
 let scanIdx = 0;
@@ -759,8 +767,11 @@ let waitingCheckId = null;
 let lastSubmittedId = null;
 let engineerVehicleId = null;
 let lastDriverScreen = 'pod';
-let driverSearch = '';
-let driverPinTargetId = null;
+let cloudSyncState = 'connecting';
+let cloudSyncError = '';
+let lastCloudSyncAt = null;
+let pendingCloudSave = false;
+let firestoreUnsub = null;
 
 /* ============================================================
    DB & MIGRATION (209-VEHICLE OPERATOR FLEET)
@@ -988,7 +999,9 @@ function classifyVehicleType(make, model){
 
 function buildSeedVehicles(){
   return FLEET_CSV_DATA.map(([fleet, reg, make, model, tachoFlag, hFt, hIn, pax]) => {
-    const heightMeters = (hFt != null) ? Number((((hFt * 12) + (hIn || 0)) * 0.0254).toFixed(2)) : null;
+    const heightFt = hFt != null ? hFt : null;
+    const heightIn = hFt != null ? (hIn || 0) : null;
+    const heightMeters = (heightFt != null) ? Number((((heightFt * 12) + heightIn) * 0.0254).toFixed(2)) : null;
     const isElectricCar = /Leaf/i.test(model);
     return {
       id: 'veh_' + fleet,
@@ -1001,6 +1014,8 @@ function buildSeedVehicles(){
       status: 'in_service',
       hasTacho: Boolean(tachoFlag),
       hasAdblue: !isElectricCar,
+      heightFt,
+      heightIn,
       heightMeters,
       lastMileage: null,
       lastSignedOffAt: null,
@@ -1075,6 +1090,10 @@ function normalizeDB(raw){
   data.fleetVersion = FLEET_VERSION;
   data.vehicles = (Array.isArray(data.vehicles) && data.vehicles.length ? data.vehicles : base.vehicles).map(v => {
     const def = base.vehicles.find(b => b.id === v.id) || {};
+    const resolvedMeters = def.heightMeters !== undefined ? def.heightMeters : (v.heightMeters !== undefined ? v.heightMeters : null);
+    const derivedFtIn = resolvedMeters != null ? metersToFtIn(resolvedMeters) : null;
+    const resolvedFt = def.heightFt !== undefined ? def.heightFt : (v.heightFt !== undefined ? v.heightFt : (derivedFtIn ? derivedFtIn.ft : null));
+    const resolvedIn = def.heightIn !== undefined ? def.heightIn : (v.heightIn !== undefined ? v.heightIn : (derivedFtIn ? derivedFtIn.inches : null));
     return Object.assign({
       make: def.make || '',
       model: def.model || '',
@@ -1082,7 +1101,9 @@ function normalizeDB(raw){
       type: def.type || v.type || 'Single-Decker',
       hasTacho: def.hasTacho !== undefined ? def.hasTacho : Boolean(v.hasTacho),
       hasAdblue: def.hasAdblue !== undefined ? def.hasAdblue : true,
-      heightMeters: def.heightMeters !== undefined ? def.heightMeters : (v.heightMeters !== undefined ? v.heightMeters : null),
+      heightFt: resolvedFt,
+      heightIn: resolvedIn,
+      heightMeters: resolvedMeters,
       lastMileage: def.lastMileage !== undefined ? def.lastMileage : null,
       lastSignedOffAt: null,
       lastSignedOffBy: null,
@@ -1093,7 +1114,11 @@ function normalizeDB(raw){
       assignedByName: null,
       assignedAt: null,
       assignmentNote: null,
-    }, v);
+    }, v, {
+      heightFt: resolvedFt,
+      heightIn: resolvedIn,
+      heightMeters: resolvedMeters,
+    });
   });
   return data;
 }
@@ -1142,10 +1167,63 @@ function showScreen(name){
     lastDriverScreen = name;
   }
 }
+function getTabletId(){
+  try {
+    const saved = (localStorage.getItem(TABLET_ID_KEY) || '').trim();
+    if (saved) return saved;
+  } catch(e){}
+  return (DB && DB.devices && DB.devices[0] && DB.devices[0].id) || 'TAB-07';
+}
+function getCurrentDeviceObj(){
+  const id = getTabletId();
+  let dev = DB && DB.devices ? DB.devices.find(x => x.id === id) : null;
+  if (!dev) {
+    dev = { id, battery: 84, pod: 'North Pod' };
+    if (DB && Array.isArray(DB.devices)) DB.devices.push(dev);
+  }
+  return dev;
+}
+function setTabletId(newId){
+  const clean = String(newId || '').trim().toUpperCase();
+  if (!clean) return;
+  try { localStorage.setItem(TABLET_ID_KEY, clean); } catch(e){}
+  if (DB && Array.isArray(DB.devices) && !DB.devices.find(d => d.id === clean)) {
+    DB.devices.push({ id: clean, battery: 90, pod: 'Depot Tablet' });
+    saveDB();
+  }
+  if (localSession) {
+    localSession.deviceId = clean;
+    saveLocalSession();
+  }
+  if (document.getElementById('screen-pod').classList.contains('active')) renderPod();
+  else if (document.getElementById('screen-vehicle').classList.contains('active')) renderVehicleSelect();
+  updateTopbar();
+}
+
 function updateTopbar(){
   document.getElementById('netPill').className = 'pill ' + (online?'on':'off');
   document.getElementById('netText').textContent = online ? 'Online' : 'Offline';
   document.getElementById('queueCount').textContent = DB.checks.filter(c=>!c.synced).length;
+  const cloudPill = document.getElementById('cloudPill');
+  const cloudText = document.getElementById('cloudText');
+  if (cloudPill && cloudText) {
+    if (!online || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      cloudPill.className = 'pill off';
+      cloudText.textContent = pendingCloudSave ? '☁️ Queued' : '☁️ Offline';
+    } else if (cloudSyncState === 'error') {
+      cloudPill.className = 'pill off';
+      cloudText.textContent = '☁️ Sync Error';
+    } else if (cloudSyncState === 'synced') {
+      cloudPill.className = 'pill on';
+      cloudText.textContent = '☁️ Live Sync';
+    } else if (cloudSyncState === 'saving') {
+      cloudPill.className = 'pill warn';
+      cloudText.textContent = '☁️ Saving…';
+    } else {
+      cloudPill.className = 'pill warn';
+      cloudText.textContent = '☁️ Connecting…';
+    }
+  }
   const eng = currentEngineer();
   const engPill = document.getElementById('engPill');
   if (engPill) {
@@ -1181,8 +1259,8 @@ function goFallbackDriver(){
    POD
    ============================================================ */
 function renderPod(){
-  const dev = DB.devices[0];
-  document.getElementById('podDevice').innerHTML = `<span>📱 ${esc(dev.id)}</span><span>🔋 ${dev.battery}%</span><span>🏢 ${esc(dev.pod)}</span>`;
+  const dev = getCurrentDeviceObj();
+  document.getElementById('podDevice').innerHTML = `<span style="cursor:pointer" onclick="showCloudSyncModal()" title="Tap to switch tablet ID or check Firebase sync">📱 ${esc(dev.id)} <span style="color:var(--accent)">(Switch)</span></span><span>🔋 ${dev.battery}%</span><span>🏢 ${esc(dev.pod)}</span>`;
   document.getElementById('podDrivers').innerHTML = DB.drivers.map(d=>{
     const activeVeh = DB.vehicles.find(v => v.activeSession && v.activeSession.driverId === d.id);
     const tag = activeVeh ? ` (${activeVeh.fleet})` : '';
@@ -1280,8 +1358,9 @@ function submitDriverPinLogin(driverId){
 function tapCard(){ login('D4471', 'card'); }
 function login(driverId, method){
   const d = DB.drivers.find(x=>x.id===driverId); if(!d) return;
-  DB.devices[0].battery = Math.max(20, DB.devices[0].battery - 2);
-  localSession = {driverId:d.id, deviceId:DB.devices[0].id, startedAt:nowISO(), loginMethod: method || 'card'};
+  const dev = getCurrentDeviceObj();
+  dev.battery = Math.max(20, (dev.battery || 84) - 2);
+  localSession = {driverId:d.id, deviceId:dev.id, startedAt:nowISO(), loginMethod: method || 'card'};
   driverSearch = '';
   driverPinTargetId = null;
   const searchEl = document.getElementById('driverSearchInput');
@@ -1298,13 +1377,26 @@ function logout(){
   saveLocalSession();
   renderPod();
 }
+function getFilteredDriverVehicles(){
+  const q = (vehSearch || '').trim().toLowerCase();
+  return DB.vehicles.filter(v => {
+    if (vehTypeFilter !== 'all' && v.type !== vehTypeFilter) return false;
+    if (!q) return true;
+    const hay = `${v.fleet} ${v.reg} ${v.make||''} ${v.model||''} ${v.type||''}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function setVehTypeFilter(t){
+  vehTypeFilter = t;
+  renderVehicleSelect();
+}
 
 function renderVehicleSelect(){
   if (!localSession){ renderPod(); return; }
   const d = DB.drivers.find(x=>x.id===localSession.driverId);
   if (!d){ logout(); return; }
   const activeVeh = DB.vehicles.find(v => v.activeSession && v.activeSession.driverId === d.id);
-  const authNote = localSession.loginMethod === 'name_pin' ? ' · Backup PIN login' : '';
   const authNote = localSession.loginMethod === 'name_pin' ? ' · Backup PIN login' : '';
   document.getElementById('vehGreeting').textContent = 'Hi ' + d.name.split(' ')[0];
   document.getElementById('vehSub').textContent = `${d.depot} depot · ${localSession.deviceId} · ${d.id}${authNote}` + (activeVeh ? ` · Signed onto ${activeVeh.reg} (Fleet ${activeVeh.fleet})` : '');
@@ -1689,7 +1781,7 @@ function beginShiftStart(vehicleId, mode){
     mode,
     mileage: '',
     dutyNumber: '',
-    heightUnit: 'm',
+    heightUnit: 'ft',
     heightM: '',
     heightFt: '',
     heightIn: '',
@@ -1715,8 +1807,8 @@ function renderShiftStart(){
       <div class="row" style="justify-content:space-between;margin-top:16px">
         <label class="fl" style="margin:0">Vehicle Height (manual verification)</label>
         <div class="unit-toggle">
-          <button type="button" class="unit-btn ${d.heightUnit==='m'?'active':''}" onclick="setShiftHeightUnit('m')">Metres (m)</button>
           <button type="button" class="unit-btn ${d.heightUnit==='ft'?'active':''}" onclick="setShiftHeightUnit('ft')">Feet &amp; Inches</button>
+          <button type="button" class="unit-btn ${d.heightUnit==='m'?'active':''}" onclick="setShiftHeightUnit('m')">Metres (m)</button>
         </div>
       </div>
 
@@ -1724,10 +1816,14 @@ function renderShiftStart(){
         ? `<div style="margin-top:8px"><input type="number" step="0.01" inputmode="decimal" id="ssHeightM" value="${esc(d.heightM)}" placeholder="e.g. 4.42" oninput="activeShiftDraft.heightM=this.value;checkShiftHeightBlock()" /></div>`
         : `<div class="grid-2" style="margin-top:8px">
              <div><input type="number" inputmode="numeric" id="ssHeightFt" value="${esc(d.heightFt)}" placeholder="Feet (e.g. 14)" oninput="activeShiftDraft.heightFt=this.value;checkShiftHeightBlock()" /></div>
-             <div><input type="number" step="0.5" inputmode="decimal" id="ssHeightIn" value="${esc(d.heightIn)}" placeholder="Inches (e.g. 6)" oninput="activeShiftDraft.heightIn=this.value;checkShiftHeightBlock()" /></div>
+             <div><input type="number" step="1" inputmode="numeric" id="ssHeightIn" value="${esc(d.heightIn)}" placeholder="Inches (0–11)" oninput="activeShiftDraft.heightIn=this.value;checkShiftHeightBlock()" /></div>
            </div>`}
-      <div class="muted" style="font-size:12px;margin-top:6px">Check the cab height sticker / vehicle plate and enter the exact height.</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Check the cab height sticker / vehicle plate and enter the exact height to match this vehicle.</div>
 
+      <div id="heightMatchBox" class="card success-card" style="display:none;margin-top:14px;margin-bottom:0;padding:12px 14px">
+        <div style="font-weight:700;color:#6ee7a0">✓ Height matched &amp; verified</div>
+        <div id="heightMatchMsg" class="muted" style="font-size:13px;margin-top:4px;color:#bbf7d0"></div>
+      </div>
       <div id="heightBlockBox" class="card danger-card" style="display:none;margin-top:14px;margin-bottom:0;padding:12px 14px">
         <div style="font-weight:700;color:#fca5a5">⛔ Incorrect vehicle height</div>
         <div id="heightBlockMsg" class="muted" style="font-size:13px;margin-top:4px;color:#fecaca"></div>
@@ -1766,25 +1862,40 @@ function setShiftHeightUnit(u){
 
 function parseShiftHeight(d){
   if (d.heightUnit === 'm'){
+    if (String(d.heightM).trim() === '') return null;
     const m = parseFloat(d.heightM);
     if (isNaN(m) || m < 1.5 || m > 6.0) return null;
     return { meters: m, display: `${m.toFixed(2)}m`, unit: 'm' };
   }
+  if (String(d.heightFt).trim() === '' || String(d.heightIn).trim() === '') return null;
   const ft = parseInt(d.heightFt, 10);
-  const inches = d.heightIn === '' ? 0 : parseFloat(d.heightIn);
+  const inches = parseFloat(d.heightIn);
   if (isNaN(ft) || ft < 5 || ft > 20 || isNaN(inches) || inches < 0 || inches >= 12) return null;
   const meters = (ft * 12 + inches) * 0.0254;
-  return { meters, display: `${ft}' ${inches}" (${meters.toFixed(2)}m)`, unit: 'ft' };
+  return { ft, inches, meters, display: `${ft}' ${inches}" (${meters.toFixed(2)}m)`, unit: 'ft' };
+}
+
+function isVehicleHeightMatched(v, parsed){
+  if (!v || v.heightMeters == null) return true;
+  if (!parsed) return false;
+  if (parsed.unit === 'ft') {
+    const exp = (v.heightFt != null) ? { ft: v.heightFt, inches: v.heightIn || 0 } : metersToFtIn(v.heightMeters);
+    return parsed.ft === exp.ft && Math.abs(parsed.inches - exp.inches) < 0.01;
+  }
+  return Math.abs(parsed.meters - v.heightMeters) <= HEIGHT_TOLERANCE_M;
 }
 
 function checkShiftHeightBlock(){
   const box = document.getElementById('heightBlockBox');
   const msg = document.getElementById('heightBlockMsg');
+  const matchBox = document.getElementById('heightMatchBox');
+  const matchMsg = document.getElementById('heightMatchMsg');
   const btn = document.getElementById('shiftStartContinueBtn');
   if (!activeShiftDraft) return null;
   const v = DB.vehicles.find(x=>x.id===activeShiftDraft.vehicleId);
   if (!v || v.heightMeters == null) {
     if (box) box.style.display = 'none';
+    if (matchBox) matchBox.style.display = 'none';
     if (btn) btn.disabled = false;
     return null;
   }
@@ -1792,16 +1903,23 @@ function checkShiftHeightBlock(){
   const parsed = parseShiftHeight(activeShiftDraft);
   if (!parsed) {
     box.style.display = 'none';
+    if (matchBox) matchBox.style.display = 'none';
     if (btn) btn.disabled = false;
     return null;
   }
-  const mismatch = Math.abs(parsed.meters - v.heightMeters) > HEIGHT_TOLERANCE_M;
+  const matched = isVehicleHeightMatched(v, parsed);
+  const mismatch = !matched;
   if (mismatch){
     box.style.display = 'block';
-    msg.textContent = `The height entered (${parsed.display}) does not match this vehicle. Check the cab height sticker / vehicle plate and enter the correct height to continue.`;
+    if (matchBox) matchBox.style.display = 'none';
+    msg.textContent = `The height entered (${parsed.display}) does not match this vehicle. Check the cab height sticker / vehicle plate and enter the exact height to continue.`;
     if (btn) btn.disabled = true;
   } else {
     box.style.display = 'none';
+    if (matchBox) {
+      matchBox.style.display = 'block';
+      matchMsg.textContent = `${parsed.display} matches fleet record for ${v.reg} (Fleet ${v.fleet}).`;
+    }
     if (btn) btn.disabled = false;
   }
   return { parsed, mismatch };
@@ -1823,20 +1941,19 @@ function proceedFromShiftStart(){
     errEl.classList.add('show');
     return;
   }
-  let parsed = { meters: null, display: 'N/A' };
+  let parsed = { meters: null, display: 'N/A', unit: d.heightUnit };
   if (v.heightMeters != null) {
     parsed = parseShiftHeight(d);
     if (!parsed) {
       errEl.textContent = d.heightUnit === 'm'
         ? 'Please enter a valid vehicle height in metres (e.g. 4.42).'
-        : 'Please enter a valid vehicle height in feet (5–20) and inches (0–11).';
+        : 'Please enter a valid vehicle height in feet (5–20) and inches (0–11, enter 0 if flat).';
       errEl.classList.add('show');
       return;
     }
-    const mismatch = Math.abs(parsed.meters - v.heightMeters) > HEIGHT_TOLERANCE_M;
-    if (mismatch) {
+    if (!isVehicleHeightMatched(v, parsed)) {
       checkShiftHeightBlock();
-      errEl.textContent = 'Cannot continue until the correct vehicle height is entered.';
+      errEl.textContent = 'Cannot continue until the entered height matches this vehicle.';
       errEl.classList.add('show');
       return;
     }
@@ -1845,6 +1962,9 @@ function proceedFromShiftStart(){
     mileage: mileageNum,
     mileageUnit: getMileageUnit(v),
     dutyNumber: d.dutyNumber.trim(),
+    heightUnit: parsed.unit || d.heightUnit,
+    enteredFt: parsed.ft != null ? String(parsed.ft) : '',
+    enteredIn: parsed.inches != null ? String(parsed.inches) : '',
     enteredHeight: parsed.display,
     enteredHeightMeters: parsed.meters != null ? Number(parsed.meters.toFixed(2)) : null,
     expectedHeightMeters: v.heightMeters,
@@ -1906,10 +2026,10 @@ function backToShiftStartFromLegal(){
     mode: p.mode,
     mileage: t.mileage != null ? String(t.mileage) : '',
     dutyNumber: t.dutyNumber || '',
-    heightUnit: 'm',
+    heightUnit: t.heightUnit || 'ft',
     heightM: t.enteredHeightMeters != null ? String(t.enteredHeightMeters) : '',
-    heightFt: '',
-    heightIn: '',
+    heightFt: t.enteredFt || '',
+    heightIn: t.enteredIn || '',
   };
   pendingLegalCheck = null;
   renderShiftStart();
@@ -2771,17 +2891,79 @@ function attemptSync(){
   if(!online) return;
   let changed = false;
   DB.checks.forEach(c=>{ if(!c.synced){ c.synced = true; c.syncedAt = nowISO(); changed = true; } });
-  if(changed) saveDB();
+  if(changed || pendingCloudSave) saveDB();
   updateTopbar();
 }
 function toggleNet(){
-  online = !online; if(online) attemptSync(); updateTopbar();
+  online = !online;
+  if(online) attemptSync();
+  updateTopbar();
   if (document.getElementById('screen-check').classList.contains('active')) renderCheckItem();
   if (document.getElementById('screen-hot-handover').classList.contains('active')) renderHotHandover();
 }
 function showQueue(){
   const n = DB.checks.filter(c=>!c.synced).length;
-  alert(n ? `${n} check(s) waiting to sync.` : 'Nothing queued. All checks synced.');
+  if (!n && !pendingCloudSave) {
+    showCloudSyncModal();
+    return;
+  }
+  alert(`${n} check(s) waiting to sync${pendingCloudSave ? ' (cloud upload queued)' : ''}.`);
+}
+function showCloudSyncModal(){
+  const el = document.getElementById('confirmOverlay');
+  const currentId = getTabletId();
+  const presets = Array.from(new Set([...(DB && DB.devices ? DB.devices.map(d=>d.id) : []), 'TAB-07', 'TAB-08', 'ENG-DESK', 'VMU-01', currentId]));
+  const statusBadge = !online || (typeof navigator !== 'undefined' && navigator.onLine === false)
+    ? '<span class="badge b-red">Offline</span>'
+    : cloudSyncState === 'error'
+      ? '<span class="badge b-red">Sync Error</span>'
+      : cloudSyncState === 'synced'
+        ? '<span class="badge b-green">Live Connected</span>'
+        : '<span class="badge b-amber">Connecting / Saving</span>';
+  const lastSyncStr = lastCloudSyncAt ? fmtTime(lastCloudSyncAt) : 'Not synced yet';
+  const lastWriter = DB && DB.lastUpdatedByTablet ? `${DB.lastUpdatedByTablet} at ${fmtTime(DB.lastUpdatedAt)}` : '—';
+
+  el.innerHTML = `<div class="confirm-box" onclick="event.stopPropagation()">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0">Firebase Multi-Tablet Sync</h2>
+      ${statusBadge}
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:12px;background:var(--panel2)">
+      <div style="font-size:12px;line-height:1.6">
+        <div><span class="muted">Project:</span> <span class="mono">walkaround-demo</span></div>
+        <div><span class="muted">Document:</span> <span class="mono">appData/state</span></div>
+        <div><span class="muted">Last cloud sync:</span> <b>${esc(lastSyncStr)}</b></div>
+        <div><span class="muted">Last tablet update:</span> <b>${esc(lastWriter)}</b></div>
+      </div>
+      ${cloudSyncError ? `<div class="card danger-card" style="padding:10px;margin:10px 0 0;font-size:12px;color:#fca5a5">Error: ${esc(cloudSyncError)}</div>` : ''}
+    </div>
+    <label class="fl">This Tablet ID (set different IDs on Tablet 1 vs Tablet 2)</label>
+    <div class="chip-row" style="margin:6px 0 10px">
+      ${presets.map(id => `<button type="button" class="chip ${id===currentId?'active':''}" onclick="setTabletId('${esc(id)}');showCloudSyncModal()">${esc(id)}</button>`).join('')}
+    </div>
+    <div class="row" style="gap:8px;margin-bottom:14px">
+      <input type="text" id="customTabletIdInput" value="${esc(currentId)}" placeholder="e.g. TAB-09" style="flex:1" />
+      <button type="button" class="btn small ghost" onclick="const v=document.getElementById('customTabletIdInput').value; if(v.trim()){ setTabletId(v); showCloudSyncModal(); }">Set ID</button>
+    </div>
+    <div class="action-row" style="margin-top:0">
+      <button type="button" class="btn" style="flex:1" onclick="forceCloudSync()">Sync Now</button>
+      <button type="button" class="btn ghost" style="flex:1" onclick="closeConfirmModal()">Close</button>
+    </div>
+  </div>`;
+  el.classList.add('active');
+}
+async function forceCloudSync(){
+  if (!online) online = true;
+  if (!window.firestore) {
+    cloudSyncState = 'error';
+    cloudSyncError = 'Firebase SDK still loading or blocked by network.';
+    updateTopbar();
+    showCloudSyncModal();
+    return;
+  }
+  await saveDB();
+  loadDB();
+  showCloudSyncModal();
 }
 
 /* ============================================================
@@ -3385,8 +3567,8 @@ function resetDemo(){
   saveLocalSession();
   saveLocalEngSession();
   DB = seed(); saveDB();
-  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null; pendingLegalCheck=null;driverSearch=''; 
-  driverPinTargetId=null;
+  activeCheck=null; activeHotHandover=null; activeSignoff=null; activeShiftDraft=null; pendingLegalCheck=null;
+  driverSearch=''; driverPinTargetId=null;
   engSignInTargetId=null; engActionDraft={};
   waitingCheckId=null; lastSubmittedId=null; lastDriverScreen='pod'; engineerVehicleId=null;
   updateTopbar(); renderPod();
@@ -4049,7 +4231,23 @@ async function loadDB() {
   const { doc, onSnapshot, setDoc } = window.firestore;
   const dbDocRef = doc(window.firestore.db, "appData", "state");
 
-  onSnapshot(dbDocRef, (docSnap) => {
+  if (firestoreUnsub) {
+    try { firestoreUnsub(); } catch(e){}
+    firestoreUnsub = null;
+  }
+
+  cloudSyncState = 'connecting';
+  cloudSyncError = '';
+  updateTopbar();
+
+  if (pendingCloudSave) {
+    await saveDB();
+  }
+
+  firestoreUnsub = onSnapshot(dbDocRef, (docSnap) => {
+    cloudSyncState = 'synced';
+    cloudSyncError = '';
+    lastCloudSyncAt = nowISO();
     if (docSnap.exists()) {
       DB = normalizeDB(docSnap.data());
       try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
@@ -4062,25 +4260,73 @@ async function loadDB() {
       setDoc(dbDocRef, DB).catch(e=>console.error("Init save error:", e));
     }
     updateTopbar();
-    if (document.getElementById('screen-pod').classList.contains('active')) renderPod();
-    else if (document.getElementById('screen-vehicle').classList.contains('active')) renderVehicleSelect();
-    else if (document.getElementById('screen-engineer').classList.contains('active')) renderEngineer();
-    else if (document.getElementById('screen-manager').classList.contains('active')) renderManager();
-    else if (document.getElementById('screen-waiting').classList.contains('active') && waitingCheckId) renderWaiting();
+
+    const activeEl = document.activeElement;
+    if (document.getElementById('screen-pod').classList.contains('active')) {
+      renderPod();
+    } else if (document.getElementById('screen-vehicle').classList.contains('active')) {
+      if (activeEl && activeEl.id === 'vehSearchInput') renderSimFleetGrid();
+      else renderVehicleSelect();
+    } else if (document.getElementById('screen-engineer').classList.contains('active')) {
+      const engScreen = document.getElementById('screen-engineer');
+      const typingInEng = activeEl && engScreen.contains(activeEl) && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName);
+      if (!typingInEng) renderEngineer();
+    } else if (document.getElementById('screen-manager').classList.contains('active')) {
+      if (activeEl && activeEl.id === 'mgrVehSearchInput') { renderMgrKpis(); updateMgrVehicleList(); }
+      else renderManager();
+    } else if (document.getElementById('screen-waiting').classList.contains('active') && waitingCheckId) {
+      renderWaiting();
+    } else if (document.getElementById('screen-stop').classList.contains('active') && lastSubmittedId) {
+      renderStopScreen();
+    } else if (document.getElementById('screen-done').classList.contains('active') && lastSubmittedId) {
+      renderDoneScreen();
+    }
+  }, (err) => {
+    console.error("Firestore onSnapshot error:", err);
+    cloudSyncState = 'error';
+    cloudSyncError = (err && (err.code || err.message)) ? `${err.code ? err.code + ': ' : ''}${err.message || ''}` : 'Unable to connect to Firestore';
+    updateTopbar();
   });
 }
 
 async function saveDB() {
+  if (DB && typeof DB === 'object') {
+    DB.lastUpdatedAt = nowISO();
+    DB.lastUpdatedByTablet = getTabletId();
+  }
   try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){}
-  if (!online || !window.firestore) return;
+  if (!online || (typeof navigator !== 'undefined' && navigator.onLine === false) || !window.firestore) {
+    pendingCloudSave = true;
+    updateTopbar();
+    return;
+  }
   const { doc, setDoc } = window.firestore;
   const dbDocRef = doc(window.firestore.db, "appData", "state");
+  cloudSyncState = 'saving';
+  updateTopbar();
   try {
     await setDoc(dbDocRef, DB);
+    cloudSyncState = 'synced';
+    cloudSyncError = '';
+    pendingCloudSave = false;
+    lastCloudSyncAt = nowISO();
+    updateTopbar();
   } catch (e) {
     console.error("Error saving:", e);
+    cloudSyncState = 'error';
+    cloudSyncError = (e && (e.code || e.message)) ? `${e.code ? e.code + ': ' : ''}${e.message || ''}` : 'Failed to write to Firestore';
+    pendingCloudSave = true;
+    updateTopbar();
   }
 }
+
+window.addEventListener('online', () => {
+  if (online && pendingCloudSave) saveDB();
+  updateTopbar();
+});
+window.addEventListener('offline', () => {
+  updateTopbar();
+});
 
 /* ============================================================
    BOOT
