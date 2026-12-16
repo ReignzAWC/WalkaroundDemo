@@ -452,6 +452,12 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
       <div class="nfc-hint">Hold your card near the reader</div>
       <div class="pod-driver-label">Simulate card tap</div>
       <div class="pod-drivers" id="podDrivers"></div>
+      <div class="pod-backup-card">
+        <div style="font-weight:700;font-size:14px">Card not reading? Search Name &amp; Enter PIN</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">Backup sign-in — tap your name below and enter your PIN (Demo PIN: <span class="mono" style="color:var(--accent)">1111</span>)</div>
+        <input type="text" id="driverSearchInput" placeholder="Search driver name or ID…" oninput="driverSearch=this.value;driverPinTargetId=null;renderPodDriverSearch()" style="margin-top:10px" />
+        <div id="podDriverSearchBody"></div>
+      </div>
       <div class="pod-device" id="podDevice"></div>
     </div>
   </section>
