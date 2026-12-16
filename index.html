@@ -459,7 +459,7 @@ textarea{min-height:76px;font-size:15px;resize:vertical}
       <div class="pod-backup-card">
         <div style="font-weight:700;font-size:14px">Card not reading? Search Name &amp; Enter PIN</div>
         <div class="muted" style="font-size:12px;margin-top:2px">Backup sign-in — tap your name below and enter your PIN (Demo PIN: <span class="mono" style="color:var(--accent)">1111</span>)</div>
-        <input type="text" id="driverSearchInput" placeholder="Search driver name or ID…" oninput="driverSearch=this.value;driverPinTargetId=null;renderPodDriverSearch()" style="margin-top:10px" />
+        <input type="text" id="driverSearchInput" placeholder="Search driver name or ID…" oninput="driverSearch=this.value;driverPinTargetId=null;renderPodDriverSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();selectFirstMatchingDriver();}" style="margin-top:10px" />
         <div id="podDriverSearchBody"></div>
       </div>
 
@@ -1269,7 +1269,7 @@ function renderPod(){
   const searchEl = document.getElementById('driverSearchInput');
   if (searchEl && searchEl.value !== driverSearch) searchEl.value = driverSearch;
   renderPodDriverSearch();
-  showScreen('pod');
+  if (!document.getElementById('screen-pod').classList.contains('active')) showScreen('pod');
 }
 
 function renderPodDriverSearch(){
@@ -1324,6 +1324,19 @@ function renderPodDriverSearch(){
       <span class="badge b-grey">Enter PIN →</span>
     </button>`;
   }).join('');
+}
+
+function getMatchingDrivers(){
+  const q = (driverSearch || '').trim().toLowerCase();
+  return DB.drivers.filter(d => {
+    if (!q) return true;
+    return `${d.name} ${d.id} ${d.depot}`.toLowerCase().includes(q);
+  });
+}
+
+function selectFirstMatchingDriver(){
+  const matches = getMatchingDrivers();
+  if (matches.length) selectDriverForPin(matches[0].id);
 }
 
 function selectDriverForPin(driverId){
