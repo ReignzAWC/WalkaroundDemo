@@ -1047,7 +1047,9 @@ function normalizeDB(raw){
   data.config = Object.assign({}, base.config, data.config || {});
   data.redListCleared = data.redListCleared && typeof data.redListCleared === 'object' ? data.redListCleared : {};
   data.redListLog = Array.isArray(data.redListLog) ? data.redListLog : [];
-  data.drivers = Array.isArray(data.drivers) && data.drivers.length ? data.drivers : base.drivers;
+  data.drivers = (Array.isArray(data.drivers) && data.drivers.length ? data.drivers : base.drivers).map(d => Object.assign({}, d, {
+    pin: (d.pin && String(d.pin).trim()) ? String(d.pin).trim() : '1111'
+  }));
   data.engineers = Array.isArray(data.engineers) && data.engineers.length ? data.engineers : base.engineers;
   data.devices = Array.isArray(data.devices) && data.devices.length ? data.devices : base.devices;
   data.checks = Array.isArray(data.checks) ? data.checks : [];
